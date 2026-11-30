@@ -185,7 +185,7 @@
         try { sessionStorage.setItem("zamowienie-bonu", JSON.stringify({ nr: nr || "", bon: d.bon })); } catch (err) {}
         location.href = link;
       };
-      var koniec = setTimeout(function () { idz(""); }, 8000); // skrypt nie odpowiada – i tak idziemy do płatności
+      var koniec = setTimeout(function () { idz(""); }, 15000); // skrypt nie odpowiada (pierwsze wywołanie po przerwie bywa wolne) – i tak idziemy do płatności
       fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) })
         .then(function (r) { return r.json(); })
         .then(function (o) {
