@@ -37,6 +37,10 @@ const DOSTAWY = {
 };
 
 function doPost(e) {
+  if (!e || !e.postData) {
+    console.log('doPost działa tylko dla formularza na stronie. Do testu wybierz na górze funkcję „testZamowienie” i kliknij Uruchom.');
+    return odpowiedz({ ok: false, blad: 'Brak danych.' });
+  }
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.firma_www) return odpowiedz({ ok: true, nr: 'BON-TEST' }); // pułapka na boty (ukryte pole)
@@ -177,6 +181,9 @@ function odpowiedz(o) {
 
 // Test z edytora: wybierz „testZamowienie” i kliknij Uruchom. Doda wiersz i wyśle oba maile na adres warsztatu.
 function testZamowienie() {
+  if (!SpreadsheetApp.getActiveSpreadsheet()) {
+    throw new Error('Skrypt nie jest podpięty pod arkusz. Otwórz arkusz „Zamówienia bonów” i wejdź w Rozszerzenia → Apps Script, a kod wklej tam.');
+  }
   const wynik = doPost({ postData: { contents: JSON.stringify({
     bon: '500', obdarowany: 'Test', dostawa: 'paczkomat', paczkomat: 'OPO01M', telefon: '600000000',
     dokument: 'paragon', kupujacy: 'Test Testowy', email: USTAWIENIA.powiadomienia,
