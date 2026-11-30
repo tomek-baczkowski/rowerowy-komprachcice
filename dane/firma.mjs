@@ -37,6 +37,12 @@ export const firma = {
   // Płatności (bramka ING Pay – linki do płatności, od grudnia 2026)
   platnosciNaMiejscu: "gotówka, karta płatnicza, BLIK",
   platnosciOnline: "Klient może zapłacić za zamówione towary poprzez zewnętrzny system płatności ING Pay, obsługiwany przez ING Bank Śląski S.A. z siedzibą w Katowicach.",
+  // Dostawa bonów (Tomek, 30.11.2026): 300 zł tylko odbiór osobisty; 500 i 800 zł także wysyłka gratis; PDF na życzenie dla każdego.
+  dostawaBonu: {
+    osobiscie: "Odbiór osobisty w warsztacie – 0 zł (każdy bon)",
+    wysylka: "List polecony priorytetowy albo paczkomat InPost – 0 zł (bony 500 zł i 800 zł)",
+    pdf: "PDF e-mailem do samodzielnego wydruku – 0 zł (każdy bon, na życzenie)",
+  },
   metodyIngPay: "BLIK, szybki przelew internetowy, karta płatnicza, Google Pay i Apple Pay",
   obszar: ["Komprachcice", "Opole", "Prószków", "Dąbrowa", "Skorogoszcz", "Domecko", "Dziekaństwo", "Ochodze", "Osiny", "Polska Nowa Wieś", "Wawelno"],
 };

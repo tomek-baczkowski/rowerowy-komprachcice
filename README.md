@@ -70,3 +70,14 @@ Google Analytics 4 (identyfikator `G-4RP5JN6Y4W`, konto Google Tomka), od 24.11.
 Skrypt `src/js/analityka.js` wczytuje GA4 dopiero po zgodzie odwiedzającego (okienko na dole strony, wybór zapamiętany w przeglądarce; link „Ustawienia statystyk” w stopce otwiera je ponownie). Kliknięcia e-mail, telefon i WhatsApp trafiają jako zdarzenia `kontakt_email`, `kontakt_telefon`, `kontakt_whatsapp`. Opis w polityce prywatności. Ten sam plik jest w repozytoriach kombuczka, rowerowy-komprachcice i tomekbaczkowski_pl – zmiany wprowadzać we wszystkich.
 
 Google Search Console: weryfikacja plikiem `src/google3c1a9864a3aa46fe.html` (nie usuwać), mapa witryny przesłana 24.11.2026.
+
+## Płatności ING Pay i strony formalne
+
+Od grudnia 2026 płatności online idą przez **linki do płatności ING Pay** tworzone ręcznie w panelu ING do każdego zamówienia (strona nie ma koszyka).
+Treść stron wymaganych przez ING (przewodnik ING, listopad 2026) jest w `strony/prawne.mjs`: `/regulamin/`, `/platnosci-i-dostawa/`, `/polityka-cookies/`.
+Zmieniając regulamin, zachowaj punkty wymagane przez bank: dane spółki z sądem i kapitałem, płatność linkami, metody płatności z ING Pay, koszty dostawy, 14 dni na odstąpienie, koszt zwrotu, reklamacje.
+
+- Metody płatności, dostawa bonów (300 zł – odbiór osobisty; 500 i 800 zł – list polecony priorytetowy lub paczkomat InPost gratis; PDF na życzenie): `dane/firma.mjs`.
+- Formularz zamówienia bonu (`/bon-podarunkowy-rower/#zamowienie`) nie wysyła danych na serwer: składa wiadomość do WhatsApp albo e-maila. Zgody są wymagane i domyślnie niezaznaczone – tak chce ING. Logika w `src/js/main.js`.
+- Logo i pasek metod ING Pay: `src/img/ing-pay-kontra.svg` (stopka), `src/img/ing-pay-metody-485.webp` / `-820.webp` (materiały ING, wariant bez płatności odroczonych).
+- Polityka prywatności i cookies mówią, że strona **nie profiluje i nie ma pikseli reklamowych**. Dodanie piksela Meta wymaga zmiany obu stron i okienka zgód.

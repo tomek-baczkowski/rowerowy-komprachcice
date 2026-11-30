@@ -1,5 +1,5 @@
 import { firma } from "../dane/firma.mjs";
-import { strona, naglowekStrony, ctaPas, faqHtml, faqSchema, foto, przyciski, btnWa, uslugaSchema, ikony } from "../lib/layout.mjs";
+import { strona, naglowekStrony, ctaPas, faqHtml, faqSchema, foto, przyciski, btnWa, uslugaSchema, ikony, metodyIngPay } from "../lib/layout.mjs";
 
 function prosta({ sciezka, nazwa, h1, wstep, tytul, opis, tresc, schema = [], fotoOg, bezPrzyciskow = false }) {
   const okruszki = [[sciezka, nazwa]];
@@ -19,7 +19,8 @@ export function wszystkie() {
     ["Czy bon trzeba wykorzystać za jednym razem?", "Nie. Bon można wykorzystać w maksymalnie dwóch wizytach – wykorzystaną kwotę zapisujemy na bonie."],
     ["Czy można wymienić bon na gotówkę?", "Nie. Niewykorzystanej reszty nie wypłacamy."],
     ["Jak zapłacić za bon?", "Po zamówieniu wysyłamy Ci link do płatności ING Pay (e-mailem, SMS-em albo na WhatsApp). Płacisz BLIK-iem, szybkim przelewem, kartą, Google Pay albo Apple Pay. W warsztacie zapłacisz gotówką, kartą albo BLIK-iem. Zobacz <a href=\"/platnosci-i-dostawa/\">płatności i dostawa</a>."],
-    ["Czy zdążę przed Mikołajem lub świętami?", "Bony wysyłamy mailem jako PDF zaraz po zaksięgowaniu płatności – wysyłka PDF jest bezpłatna. Jeśli zamówisz co najmniej 2 dni przed wydarzeniem, zdążysz. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
+    ["Jak dostanę bon?", "Bon 300 zł odbierasz osobiście w warsztacie. Bony 500 zł i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu InPost – możesz je też odebrać osobiście. Każdy bon możemy na życzenie wysłać mailem jako PDF do samodzielnego wydruku. Dostawa zawsze 0 zł."],
+    ["Czy zdążę przed Mikołajem lub świętami?", "Bon wysyłamy po zaksięgowaniu płatności. Jeśli ma przyjść pocztą albo do paczkomatu, zamów z kilkudniowym zapasem. Na ostatnią chwilę najpewniej: odbiór w warsztacie albo PDF mailem. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
   ];
   s.push(prosta({
     sciezka: "/bon-podarunkowy-rower/", nazwa: "Bon podarunkowy",
@@ -53,8 +54,9 @@ export function wszystkie() {
     <ol class="kroki">
       <li>Wypełnij <a href="#zamowienie">formularz zamówienia</a> albo napisz na WhatsApp, zadzwoń lub wyślij e-mail: ${firma.telefon}, <a href="mailto:${firma.email}?subject=Zam%C3%B3wienie%20bonu" data-kontakt="email" data-miejsce="bon">${firma.email}</a>.</li>
       <li>Potwierdzamy zamówienie i wysyłamy Ci <b>link do płatności ING Pay</b> – płacisz BLIK-iem, przelewem, kartą, Google Pay albo Apple Pay.</li>
-      <li>Po zaksięgowaniu płatności dostajesz bon w PDF mailem (0 zł) albo odbierasz wydrukowany w warsztacie (0 zł). Możesz też kupić bon na miejscu.</li>
+      <li>Po zaksięgowaniu płatności: bon 300 zł odbierasz w warsztacie, bony 500 i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu (albo odbierasz osobiście). Na życzenie każdy bon także w PDF do wydruku. Dostawa zawsze 0 zł. Bon kupisz też na miejscu.</li>
     </ol>
+    ${metodyIngPay()}
     <h2 style="margin-top:2.5rem">Jak wykorzystać</h2>
     <p>Umów naprawę i przywieź rower razem z bonem albo podaj jego numer. Wartość bonu odliczamy od naprawy roweru razem z częściami – w maksymalnie dwóch wizytach.</p>
   </div>
@@ -71,13 +73,17 @@ export function wszystkie() {
     </fieldset>
     <label>Liczba bonów <input type="number" name="ile" min="1" max="20" value="1" required></label>
     <fieldset>
-      <legend>Odbiór bonu</legend>
-      <label class="opcja"><input type="radio" name="odbior" value="PDF e-mailem (0 zł)" required> PDF e-mailem – 0 zł</label>
-      <label class="opcja"><input type="radio" name="odbior" value="wydrukowany, odbiór w warsztacie (0 zł)"> Wydrukowany, odbiór w warsztacie – 0 zł</label>
+      <legend>Dostawa bonu (zawsze 0 zł)</legend>
+      <label class="opcja"><input type="radio" name="odbior" value="odbiór osobisty w warsztacie" required><span>Odbiór osobisty w warsztacie – 0 zł</span></label>
+      <label class="opcja" data-wysylka><input type="radio" name="odbior" value="list polecony priorytetowy" data-adres="adres"><span>List polecony priorytetowy – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
+      <label class="opcja" data-wysylka><input type="radio" name="odbior" value="paczkomat InPost" data-adres="paczkomat"><span>Paczkomat InPost – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
+      <label class="opcja"><input type="radio" name="odbior" value="PDF e-mailem do samodzielnego wydruku"><span>PDF e-mailem do samodzielnego wydruku – 0 zł</span></label>
     </fieldset>
+    <label data-pole="adres" hidden>Adres do wysyłki listu <input type="text" name="adres" autocomplete="street-address" placeholder="ulica i numer, kod, miejscowość"></label>
+    <label data-pole="paczkomat" hidden>Kod paczkomatu InPost <input type="text" name="paczkomat" placeholder="np. OPO01M"></label>
     <label>Imię i nazwisko <input type="text" name="nazwisko" autocomplete="name" required></label>
     <label>E-mail <input type="email" name="email" autocomplete="email" required></label>
-    <label>Telefon <span class="drobny">(opcjonalnie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
+    <label>Telefon <span class="drobny" data-tel-opis>(opcjonalnie; wymagany przy paczkomacie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
     <label>Dane do faktury <span class="drobny">(opcjonalnie: nazwa firmy, NIP)</span> <input type="text" name="faktura"></label>
     <label class="zgoda"><input type="checkbox" name="regulamin" required><span>Akceptuję <a href="/regulamin/">Regulamin</a> i <a href="/prywatnosc/">Politykę prywatności</a>. <span class="drobny">(wymagane)</span></span></label>
     <label class="zgoda"><input type="checkbox" name="dane" required><span>Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia. <span class="drobny">(wymagane)</span></span></label>

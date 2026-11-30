@@ -1,7 +1,7 @@
 // Strony formalne: regulamin sklepu, płatności i dostawa, polityka cookies.
 // Treść dopasowana do wymagań ING Pay (przewodnik ING, listopad 2026) – przy zmianach zachowaj wymagane punkty.
 import { firma } from "../dane/firma.mjs";
-import { strona, naglowekStrony } from "../lib/layout.mjs";
+import { strona, naglowekStrony, metodyIngPay } from "../lib/layout.mjs";
 
 const AKTUALIZACJA = "1 grudnia 2026 r.";
 const s = firma.spolka;
@@ -68,11 +68,13 @@ export function wszystkie() {
 
   <h2 id="dostawa">§ 6. Dostawa i jej koszty</h2>
   <ul>
-    <li><b>Bon w PDF</b> – wysyłka e-mailem, zwykle tego samego dnia roboczego po zaksięgowaniu płatności: <b>0 zł</b>.</li>
-    <li><b>Bon wydrukowany lub zamówione części</b> – odbiór osobisty w warsztacie, ${firma.ulica}, ${firma.kod} ${firma.miasto}: <b>0 zł</b>.</li>
+    <li><b>Bon 300 zł</b> – odbiór osobisty w warsztacie, ${firma.ulica}, ${firma.kod} ${firma.miasto}: <b>0 zł</b>.</li>
+    <li><b>Bon 500 zł i 800 zł</b> – do wyboru: list polecony priorytetowy Pocztą Polską, paczkomat InPost albo odbiór osobisty w warsztacie: <b>0 zł</b> (wysyłka w cenie bonu).</li>
+    <li><b>Bon w PDF do samodzielnego wydruku</b> – na życzenie Klienta, dla każdej wartości bonu, wysyłka e-mailem: <b>0 zł</b>.</li>
+    <li><b>Zamówione części</b> – odbiór osobisty w warsztacie: <b>0 zł</b>.</li>
     <li><b>Transport roweru do serwisu</b> – w strefie Skorogoszcz – Opole – Komprachcice bezpłatny przy naprawie powyżej 200 zł, przy tańszej naprawie 25 zł (<a href="/transport-rowerow/">szczegóły</a>).</li>
   </ul>
-  <p>Sprzedawca nie wysyła zamówień kurierem – inne koszty dostawy niż wymienione wyżej nie występują. Oferowany asortyment nie podlega ograniczeniom w obrocie.</p>
+  <p>Bony wysyłamy po zaksięgowaniu płatności. Do wysyłki do paczkomatu potrzebny jest numer telefonu i kod paczkomatu, do listu – adres. Części nie wysyłamy. Inne koszty dostawy niż wymienione wyżej nie występują. Oferowany asortyment nie podlega ograniczeniom w obrocie.</p>
 
   <h2>§ 7. Bon podarunkowy</h2>
   <ol>
@@ -83,7 +85,7 @@ export function wszystkie() {
 
   <h2 id="odstapienie">§ 8. Prawo odstąpienia od umowy (14 dni)</h2>
   <ol>
-    <li>Kupujący (Konsument oraz Przedsiębiorca na prawach Konsumenta) ma prawo do pisemnego odstąpienia od zawieranej umowy bez podania przyczyny w terminie 14 (słownie: czternastu) dni, od daty zawarcia umowy na podstawie ustawy z dnia 30 maja 2014 r. o prawach konsumenta (Dz.U. 2014 r. poz. 827 ze zm.). Przy zakupie części termin liczy się od dnia, w którym Kupujący otrzymał część. W przypadku pisemnego odstąpienia od umowy Klient zobowiązany jest do zwrotu towaru w terminie 14 (słownie: czternastu) dni.</li>
+    <li>Kupujący (Konsument oraz Przedsiębiorca na prawach Konsumenta) ma prawo do pisemnego odstąpienia od zawieranej umowy bez podania przyczyny w terminie 14 (słownie: czternastu) dni, od daty zawarcia umowy na podstawie ustawy z dnia 30 maja 2014 r. o prawach konsumenta (Dz.U. 2014 r. poz. 827 ze zm.). Przy zakupie części oraz bonu wysłanego listem lub do paczkomatu termin liczy się od dnia, w którym Kupujący otrzymał część lub bon. W przypadku pisemnego odstąpienia od umowy Klient zobowiązany jest do zwrotu towaru w terminie 14 (słownie: czternastu) dni.</li>
     <li>Uprawnienie, o którym mowa powyżej, dotyczy również osoby fizycznej – Przedsiębiorcy na prawach Konsumenta, zawierającego umowę bezpośrednio związaną z jej działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tej osoby charakteru zawodowego, wynikającego w szczególności z przedmiotu wykonywanej przez nią działalności gospodarczej, udostępnionego na podstawie przepisów o Centralnej Ewidencji i Informacji o Działalności Gospodarczej.</li>
     <li>Oświadczenie o odstąpieniu wystarczy wysłać e-mailem na <a href="mailto:${firma.email}">${firma.email}</a> albo listem na adres Sprzedawcy, np. według <a href="#wzor">wzoru poniżej</a>.</li>
     <li>Sprzedawca zwraca wszystkie płatności (także za najtańszą zwykłą dostawę) w ciągu 14 dni od otrzymania oświadczenia, tą samą metodą płatności, której użył Kupujący – przy płatności linkiem ING Pay zwrot trafia na ten sam rachunek lub kartę. Przy zakupie części Sprzedawca może wstrzymać zwrot do czasu otrzymania towaru.</li>
@@ -132,6 +134,7 @@ export function wszystkie() {
   <div class="tresc">
     <h2>Płatność online: link do płatności ING Pay</h2>
     <p>${firma.platnosciOnline}</p>
+    ${metodyIngPay()}
     <ol class="kroki">
       <li>Składasz zamówienie: <a href="/bon-podarunkowy-rower/#zamowienie">formularz bonu</a>, WhatsApp, telefon albo e-mail.</li>
       <li>Potwierdzamy zamówienie i wysyłamy Ci <b>link do płatności</b> ING Pay – e-mailem, SMS-em albo na WhatsApp.</li>
@@ -145,8 +148,10 @@ export function wszystkie() {
     <p>Gotówka, karta płatnicza albo BLIK. Wystawiamy faktury. Firmy mogą zapłacić przelewem na podstawie faktury.</p>
     <h2>Koszty dostawy</h2>
     <table class="godziny"><tbody>
-      <tr><th scope="row">Bon w PDF e-mailem</th><td>0 zł</td></tr>
-      <tr><th scope="row">Odbiór osobisty w warsztacie</th><td>0 zł</td></tr>
+      <tr><th scope="row">Bon 300 zł – odbiór osobisty w warsztacie</th><td>0 zł</td></tr>
+      <tr><th scope="row">Bon 500 zł i 800 zł – list polecony priorytetowy, paczkomat InPost albo odbiór osobisty</th><td>0 zł</td></tr>
+      <tr><th scope="row">Bon w PDF do samodzielnego wydruku (na życzenie, każda wartość)</th><td>0 zł</td></tr>
+      <tr><th scope="row">Części – odbiór osobisty w warsztacie</th><td>0 zł</td></tr>
       <tr><th scope="row">Transport roweru (strefa Skorogoszcz – Opole – Komprachcice)</th><td>0 zł przy naprawie powyżej 200 zł, w innym przypadku 25 zł</td></tr>
     </tbody></table>
     <p style="margin-top:1rem">Pełne zasady, zwroty i reklamacje: <a href="/regulamin/">Regulamin</a>.</p>

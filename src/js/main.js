@@ -81,6 +81,28 @@
   if (!f) return;
   var blad = f.querySelector(".formularz-blad");
   var kanal = "whatsapp";
+
+  // Bon 300 zł tylko z odbiorem osobistym lub w PDF; wysyłka (list, paczkomat) dla 500 i 800 zł.
+  // Wybrana wysyłka pokazuje i wymaga pola adresu albo kodu paczkomatu (+ telefonu przy paczkomacie).
+  function odswiez() {
+    var bon = f.querySelector("input[name=bon]:checked");
+    var bezWysylki = bon && bon.value === "300 zł";
+    f.querySelectorAll("[data-wysylka] input").forEach(function (i) {
+      i.disabled = bezWysylki;
+      if (bezWysylki && i.checked) i.checked = false;
+      i.closest("label").classList.toggle("wylaczona", bezWysylki);
+    });
+    var odbior = f.querySelector("input[name=odbior]:checked");
+    var pole = odbior && odbior.getAttribute("data-adres");
+    ["adres", "paczkomat"].forEach(function (n) {
+      var l = f.querySelector("[data-pole=" + n + "]");
+      l.hidden = pole !== n;
+      l.querySelector("input").required = pole === n;
+    });
+    f.querySelector("input[name=telefon]").required = pole === "paczkomat";
+  }
+  f.addEventListener("change", odswiez);
+  odswiez();
   f.querySelectorAll("button[type=submit]").forEach(function (b) {
     b.addEventListener("click", function () { kanal = b.value; });
   });
@@ -92,6 +114,7 @@
       var komunikat = {
         bon: "Wybierz wartość bonu.", odbior: "Wybierz sposób odbioru bonu.", ile: "Podaj liczbę bonów (1–20).",
         nazwisko: "Podaj imię i nazwisko.", email: "Podaj poprawny adres e-mail.",
+        adres: "Podaj adres do wysyłki listu.", paczkomat: "Podaj kod paczkomatu InPost.", telefon: "Przy paczkomacie podaj numer telefonu.",
         regulamin: "Zaznacz akceptację Regulaminu i Polityki prywatności.", dane: "Zaznacz zgodę na przetwarzanie danych w celu realizacji zamówienia."
       }[nazwa] || "Uzupełnij wymagane pola.";
       blad.textContent = komunikat; blad.hidden = false;
@@ -103,10 +126,12 @@
     var linie = [
       "Zamówienie bonu podarunkowego",
       "Bon: " + d.get("bon") + " × " + d.get("ile"),
-      "Odbiór: " + d.get("odbior"),
+      "Dostawa (0 zł): " + d.get("odbior"),
       "Imię i nazwisko: " + d.get("nazwisko"),
       "E-mail: " + d.get("email")
     ];
+    if (d.get("adres")) linie.push("Adres do wysyłki: " + d.get("adres"));
+    if (d.get("paczkomat")) linie.push("Paczkomat: " + d.get("paczkomat"));
     if (d.get("telefon")) linie.push("Telefon: " + d.get("telefon"));
     if (d.get("faktura")) linie.push("Faktura: " + d.get("faktura"));
     linie.push("Akceptuję Regulamin i Politykę prywatności oraz zgadzam się na przetwarzanie danych w celu realizacji zamówienia.");
