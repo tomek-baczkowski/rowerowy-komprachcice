@@ -74,76 +74,174 @@
   }
 })();
 
-// Formularz zamówienia bonu: bez wysyłki na serwer – składa wiadomość do WhatsApp albo e-maila.
-// Pola zgód są domyślnie niezaznaczone i wymagane.
+// Źródło wejścia (UTM, np. z reklamy na Facebooku) zapamiętane na czas wizyty – trafia do zamówienia bonu.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get("utm_source")) {
+      sessionStorage.setItem("zrodlo", ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k) || ""; }).join(" / "));
+    } else if (!sessionStorage.getItem("zrodlo")) {
+      sessionStorage.setItem("zrodlo", document.referrer ? "z: " + new URL(document.referrer).hostname : "wejście bezpośrednie");
+    }
+  } catch (e) {}
+})();
+
+// Formularz zamówienia bonu.
+// Z adresem skryptu (data-endpoint): zapis zamówienia w arkuszu Google + mail, potem przejście do linku ING Pay.
+// Bez adresu: składa wiadomość do WhatsApp albo e-maila (tryb zapasowy). Zgody domyślnie niezaznaczone i wymagane.
 (function () {
   var f = document.querySelector("form[data-zamowienie]");
   if (!f) return;
   var blad = f.querySelector(".formularz-blad");
-  var kanal = "whatsapp";
+  var linki = JSON.parse(f.getAttribute("data-linki") || "{}");
+  var endpoint = f.getAttribute("data-endpoint");
+  var przycisk = f.querySelector("[data-platnosc-tekst]");
+  var kanal = "platnosc";
+  var DOSTAWY = { odbior: "odbiór osobisty w warsztacie", list: "list polecony priorytetowy", paczkomat: "paczkomat InPost", pdf: "PDF e-mailem do samodzielnego wydruku" };
 
-  // Bon 300 zł tylko z odbiorem osobistym lub w PDF; wysyłka (list, paczkomat) dla 500 i 800 zł.
-  // Wybrana wysyłka pokazuje i wymaga pola adresu albo kodu paczkomatu (+ telefonu przy paczkomacie).
+  function wartosc(n) { var x = f.querySelector("input[name=" + n + "]:checked"); return x ? x.value : ""; }
+
+  // Bon 300 zł bez wysyłki; pola adresu, paczkomatu i faktury pokazują się tylko, gdy są potrzebne.
   function odswiez() {
-    var bon = f.querySelector("input[name=bon]:checked");
-    var bezWysylki = bon && bon.value === "300 zł";
+    var bon = wartosc("bon");
+    var bezWysylki = bon === "300";
     f.querySelectorAll("[data-wysylka] input").forEach(function (i) {
       i.disabled = bezWysylki;
       if (bezWysylki && i.checked) i.checked = false;
       i.closest("label").classList.toggle("wylaczona", bezWysylki);
     });
-    var odbior = f.querySelector("input[name=odbior]:checked");
-    var pole = odbior && odbior.getAttribute("data-adres");
-    ["adres", "paczkomat"].forEach(function (n) {
-      var l = f.querySelector("[data-pole=" + n + "]");
-      l.hidden = pole !== n;
-      l.querySelector("input").required = pole === n;
+    var dostawa = wartosc("dostawa");
+    var faktura = wartosc("dokument") === "faktura";
+    var widoczne = { adres: dostawa === "list", paczkomat: dostawa === "paczkomat", faktura: faktura };
+    Object.keys(widoczne).forEach(function (n) {
+      var el = f.querySelector("[data-pole=" + n + "]");
+      el.hidden = !widoczne[n];
+      el.querySelectorAll("input, textarea").forEach(function (i) { i.required = widoczne[n]; });
     });
-    f.querySelector("input[name=telefon]").required = pole === "paczkomat";
+    f.querySelector("input[name=telefon]").required = dostawa === "paczkomat";
+    if (przycisk) przycisk.textContent = bon ? "Przejdź do płatności " + bon + " zł" : "Przejdź do płatności";
   }
   f.addEventListener("change", odswiez);
   odswiez();
+
+  // Przyciski „Kup bon …” przy kartach bonów zaznaczają wartość w formularzu.
+  document.querySelectorAll("[data-wybierz-bon]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var r = f.querySelector("input[name=bon][value='" + a.getAttribute("data-wybierz-bon") + "']");
+      if (r) { r.checked = true; odswiez(); }
+    });
+  });
+
   f.querySelectorAll("button[type=submit]").forEach(function (b) {
     b.addEventListener("click", function () { kanal = b.value; });
   });
+
+  function nipPoprawny(n) {
+    n = String(n).replace(/\D/g, "");
+    if (n.length !== 10) return false;
+    var w = [6, 5, 7, 2, 3, 4, 5, 6, 7], suma = 0;
+    for (var i = 0; i < 9; i++) suma += w[i] * Number(n[i]);
+    return suma % 11 === Number(n[9]);
+  }
+
+  function pokazBlad(t, pole) {
+    blad.textContent = t; blad.hidden = false;
+    if (pole) pole.focus();
+  }
+
   f.addEventListener("submit", function (e) {
     e.preventDefault();
+    var nip = f.querySelector("input[name=nip]");
+    nip.setCustomValidity(nip.required && nip.value && !nipPoprawny(nip.value) ? "NIP" : "");
     if (!f.checkValidity()) {
-      var pierwszy = f.querySelector("input:invalid");
+      var pierwszy = f.querySelector("input:invalid, textarea:invalid");
       var nazwa = pierwszy && pierwszy.name;
       var komunikat = {
-        bon: "Wybierz wartość bonu.", odbior: "Wybierz sposób odbioru bonu.", ile: "Podaj liczbę bonów (1–20).",
-        nazwisko: "Podaj imię i nazwisko.", email: "Podaj poprawny adres e-mail.",
-        adres: "Podaj adres do wysyłki listu.", paczkomat: "Podaj kod paczkomatu InPost.", telefon: "Przy paczkomacie podaj numer telefonu.",
-        regulamin: "Zaznacz akceptację Regulaminu i Polityki prywatności.", dane: "Zaznacz zgodę na przetwarzanie danych w celu realizacji zamówienia."
+        bon: "Wybierz wartość bonu.", dostawa: "Wybierz dostawę bonu.", adres: "Podaj adres do wysyłki listu.",
+        paczkomat: "Podaj kod paczkomatu InPost.", telefon: "Przy paczkomacie podaj numer telefonu.",
+        firma: "Podaj nazwę firmy do faktury.", nip: "Podaj poprawny NIP (10 cyfr).", adresFirmy: "Podaj adres firmy do faktury.",
+        kupujacy: "Podaj swoje imię i nazwisko.", email: "Podaj poprawny adres e-mail.",
+        zgodaRegulamin: "Zaznacz akceptację Regulaminu i Polityki prywatności.", zgodaDane: "Zaznacz zgodę na przetwarzanie danych w celu realizacji zamówienia."
       }[nazwa] || "Uzupełnij wymagane pola.";
-      blad.textContent = komunikat; blad.hidden = false;
-      if (pierwszy) pierwszy.focus();
+      pokazBlad(komunikat, pierwszy);
       return;
     }
     blad.hidden = true;
-    var d = new FormData(f);
+    var d = {};
+    new FormData(f).forEach(function (v, k) { d[k] = typeof v === "string" ? v.trim() : v; });
+    d.zgodaRegulamin = true; d.zgodaDane = true;
+    d.nip = (d.nip || "").replace(/\D/g, "");
+    try { d.zrodlo = sessionStorage.getItem("zrodlo") || ""; } catch (err) { d.zrodlo = ""; }
+    var link = linki[d.bon];
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: "zamowienie_bonu", kanal: kanal, bon: d.bon });
+    if (typeof window.gtag === "function") window.gtag("event", "begin_checkout", { currency: "PLN", value: Number(d.bon), items: [{ item_name: "Bon " + d.bon + " zł", price: Number(d.bon) }] });
+
+    if (kanal === "platnosc" && endpoint) {
+      przycisk.disabled = true;
+      przycisk.textContent = "Zapisuję zamówienie…";
+      var idz = function (nr) {
+        try { sessionStorage.setItem("zamowienie-bonu", JSON.stringify({ nr: nr || "", bon: d.bon })); } catch (err) {}
+        location.href = link;
+      };
+      var koniec = setTimeout(function () { idz(""); }, 8000); // skrypt nie odpowiada – i tak idziemy do płatności
+      fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json(); })
+        .then(function (o) {
+          clearTimeout(koniec);
+          if (o && o.ok) { idz(o.nr); return; }
+          przycisk.disabled = false; odswiez();
+          pokazBlad((o && o.blad) || "Nie udało się zapisać zamówienia. Spróbuj jeszcze raz albo zadzwoń: 780 640 801.");
+        })
+        .catch(function () { clearTimeout(koniec); idz(""); });
+      return;
+    }
+
+    // Tryb zapasowy: WhatsApp / e-mail
     var linie = [
       "Zamówienie bonu podarunkowego",
-      "Bon: " + d.get("bon") + " × " + d.get("ile"),
-      "Dostawa (0 zł): " + d.get("odbior"),
-      "Imię i nazwisko: " + d.get("nazwisko"),
-      "E-mail: " + d.get("email")
+      "Bon: " + d.bon + " zł",
+      "Dla kogo: " + (d.obdarowany || "-"),
+      "Dostawa (0 zł): " + DOSTAWY[d.dostawa]
     ];
-    if (d.get("adres")) linie.push("Adres do wysyłki: " + d.get("adres"));
-    if (d.get("paczkomat")) linie.push("Paczkomat: " + d.get("paczkomat"));
-    if (d.get("telefon")) linie.push("Telefon: " + d.get("telefon"));
-    if (d.get("faktura")) linie.push("Faktura: " + d.get("faktura"));
+    if (d.adres) linie.push("Adres do wysyłki: " + d.adres);
+    if (d.paczkomat) linie.push("Paczkomat: " + d.paczkomat);
+    linie.push(d.dokument === "faktura" ? "Faktura: " + d.firma + ", NIP " + d.nip + ", " + d.adresFirmy : "Dokument: paragon");
+    linie.push("Kupujący: " + d.kupujacy + ", " + d.email + (d.telefon ? ", tel. " + d.telefon : ""));
     linie.push("Akceptuję Regulamin i Politykę prywatności oraz zgadzam się na przetwarzanie danych w celu realizacji zamówienia.");
     linie.push("Proszę o link do płatności ING Pay.");
     var tekst = linie.join("\n");
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: "zamowienie_bonu", kanal: kanal, bon: d.get("bon") });
-    if (typeof window.gtag === "function") window.gtag("event", "zamowienie_bonu", { kanal: kanal, bon: d.get("bon") });
     if (kanal === "email") {
-      location.href = "mailto:warsztatkomprachcice@gmail.com?subject=" + encodeURIComponent("Zamówienie bonu " + d.get("bon")) + "&body=" + encodeURIComponent(tekst);
+      location.href = "mailto:warsztatkomprachcice@gmail.com?subject=" + encodeURIComponent("Zamówienie bonu " + d.bon + " zł") + "&body=" + encodeURIComponent(tekst);
     } else {
       window.open("https://wa.me/48780640801?text=" + encodeURIComponent(tekst), "_blank", "noopener");
     }
   });
+})();
+
+// Strony powrotu z ING Pay: numer zamówienia, zdarzenie zakupu w GA4 (raz), wyróżnienie właściwego przycisku ponownej płatności.
+(function () {
+  var box = document.querySelector("[data-powrot]");
+  if (!box) return;
+  var z = null;
+  try { z = JSON.parse(sessionStorage.getItem("zamowienie-bonu") || "null"); } catch (e) {}
+  if (!z) return;
+  var nr = box.querySelector("[data-nr]");
+  if (nr && z.nr) { nr.querySelector("b").textContent = z.nr; nr.hidden = false; }
+  if (box.getAttribute("data-powrot").indexOf("dziekujemy") > -1) {
+    var wyslij = function () {
+      if (typeof window.gtag !== "function") return false;
+      window.gtag("event", "purchase", { transaction_id: z.nr || ("bon-" + Date.now()), currency: "PLN", value: Number(z.bon), items: [{ item_name: "Bon " + z.bon + " zł", price: Number(z.bon) }] });
+      return true;
+    };
+    // GA4 wczytuje się dopiero po zgodzie – chwilę czekamy; zakup liczony raz na zamówienie.
+    var proby = 0, t = setInterval(function () {
+      if (wyslij() || ++proby > 20) { clearInterval(t); try { sessionStorage.removeItem("zamowienie-bonu"); } catch (e) {} }
+    }, 500);
+  } else {
+    box.querySelectorAll("[data-ponow]").forEach(function (a) {
+      if (a.getAttribute("data-ponow") !== z.bon) a.classList.replace("btn--wa", "btn--tel");
+    });
+  }
 })();

@@ -290,3 +290,8 @@ strong { font-weight: 700; }
 .stopka-platnosci { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
 .stopka-platnosci img { display: block; width: 88px; height: auto; }
 .formularz [hidden] { display: none !important; }
+.formularz textarea { font: inherit; padding: .7rem .8rem; border: 1.5px solid var(--grafit); border-radius: 6px; background: #fff; width: 100%; }
+.formularz-grupa { display: grid; gap: 1rem; }
+.formularz .pulapka { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.formularz button[disabled] { opacity: .7; cursor: wait; }
+.metka .btn { position: relative; z-index: 1; }

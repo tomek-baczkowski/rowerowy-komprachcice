@@ -1,0 +1,41 @@
+# Zamówienia bonów – skrypt Google
+
+Formularz na stronie bonu (`/bon-podarunkowy-rower/#zamowienie`) wysyła dane do skryptu Google, który:
+
+- zapisuje zamówienie w arkuszu „Zamówienia bonów” (numer BON-0001, status „czeka na płatność”),
+- wysyła klientowi potwierdzenie z linkiem do płatności ING Pay (na wypadek nieudanej płatności),
+- wysyła powiadomienie na warsztatkomprachcice@gmail.com.
+
+Potem strona przekierowuje klienta do linku ING Pay dla wybranej kwoty. Wpłatę łączycie z zamówieniem po **e-mailu i kwocie** (numer w ING to 300B…, 500B…, 800B… – inny niż BON-…).
+
+Dopóki adres skryptu nie jest wpisany w `dane/firma.mjs` (`zamowieniaUrl`), formularz działa po staremu: wysyła zamówienie przez WhatsApp albo e-mail.
+
+## Wdrożenie (raz, ok. 10 minut, konto warsztatkomprachcice@gmail.com)
+
+1. Zaloguj się w Chrome na **warsztatkomprachcice@gmail.com** i otwórz [sheets.new](https://sheets.new). Nazwij arkusz **Zamówienia bonów**.
+2. Menu **Rozszerzenia → Apps Script**. Otworzy się edytor z plikiem `Kod.gs`.
+3. Usuń wszystko z `Kod.gs`, wklej całą zawartość pliku [`Kod.gs`](Kod.gs) z tego folderu, kliknij ikonę dyskietki (Zapisz). Nazwij projekt np. „Zamówienia bonów”.
+4. Na górze wybierz funkcję **testZamowienie** i kliknij **Uruchom**.
+   - Google zapyta o uprawnienia: **Sprawdź uprawnienia** → wybierz konto warsztatu → „Google nie zweryfikował tej aplikacji” → **Zaawansowane** → **Przejdź do projektu Zamówienia bonów (niebezpieczne)** → **Zezwól**. To normalne dla własnego skryptu: prosi o dostęp do tego arkusza i wysyłania maili z Waszego konta.
+   - W arkuszu powinna pojawić się karta **Zamówienia** z wierszem BON-0001, a na skrzynkę warsztatu dwa maile (do klienta i do warsztatu). Usuń ten testowy wiersz (cały wiersz, żeby numeracja zaczęła się od nowa).
+5. **Wdróż → Nowe wdrożenie** → ikona zębatki → **Aplikacja internetowa**:
+   - Opis: `Zamówienia bonów`
+   - Wykonaj jako: **Ja (warsztatkomprachcice@gmail.com)**
+   - Kto ma dostęp: **Każdy**
+   - **Wdróż** i skopiuj **adres URL aplikacji internetowej** (kończy się na `/exec`).
+6. Wklej ten adres do czatu z Claude (albo sam do `dane/firma.mjs` w polu `zamowieniaUrl`) – po publikacji formularz zacznie zapisywać zamówienia.
+7. Sprawdzenie: otwórz adres `/exec` w przeglądarce – ma się pokazać „Zamówienia bonów – skrypt działa.”. Potem złóż na stronie jedno prawdziwe zamówienie bonu 300 zł z odbiorem osobistym i zapłać BLIK-iem (zwrot zrobisz w panelu ING).
+
+## Na co dzień
+
+- Nowe zamówienie = mail „Nowe zamówienie BON-…”. Status w arkuszu: **czeka na płatność → opłacone → wysłane / wydane** (albo **anulowane**).
+- Wpłatę sprawdzasz w panelu ING Pay: ten sam e-mail i kwota. Bon wysyłacie dopiero, gdy wpłata jest w panelu – sama wizyta klienta na stronie „Dziękujemy” niczego nie dowodzi.
+- „Czeka na płatność” dłużej niż dzień: możecie raz napisać do klienta, że płatność nie przeszła (link do płatności jest w mailu, który dostał). Bez serii przypomnień – to byłby marketing bez zgody.
+- **Nie usuwaj wierszy** z zamówieniami – numer BON-… liczy się z liczby wierszy. Zamiast usuwać, ustaw status „anulowane”.
+- Paragon: kasa fiskalna. Faktura: Base (dane firmy i NIP są w arkuszu).
+
+## Zmiana kodu
+
+Edytuj `Kod.gs` w edytorze Apps Script, zapisz, potem **Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: Nowa wersja → Wdróż**. Adres `/exec` zostaje ten sam. Ten plik w repozytorium trzymaj aktualny – to kopia zapasowa kodu.
+
+Limit Gmaila: ok. 100 maili dziennie z jednego konta (każde zamówienie = 2 maile).

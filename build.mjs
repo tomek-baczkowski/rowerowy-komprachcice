@@ -33,7 +33,7 @@ rmSync(join(DIST, "404"), { recursive: true, force: true });
 
 // Mapa witryny
 const dzis = new Date().toISOString().slice(0, 10);
-const doMapy = strony.filter((s) => s.sciezka !== "/404/");
+const doMapy = strony.filter((s) => s.sciezka !== "/404/" && !s.ukryta);
 writeFileSync(join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${doMapy.map((s) => `  <url><loc>${firma.domena}${s.sciezka}</loc><lastmod>${dzis}</lastmod></url>`).join("\n")}

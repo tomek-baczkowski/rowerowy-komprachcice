@@ -43,6 +43,15 @@ export const firma = {
     wysylka: "List polecony priorytetowy albo paczkomat InPost – 0 zł (bony 500 zł i 800 zł)",
     pdf: "PDF e-mailem do samodzielnego wydruku – 0 zł (każdy bon, na życzenie)",
   },
-  metodyIngPay: "BLIK, szybki przelew internetowy, karta płatnicza, Google Pay i Apple Pay",
+  // Linki wielorazowe ING Pay do bonów (panel ING; numeracja w ING: 300B…, 500B…, 800B…).
+  linkiIngPay: {
+    300: "https://paywall.pay.ing.pl/multipayment/1670aa6d-3a97-4009-9c17-e5712dcb4d33",
+    500: "https://paywall.pay.ing.pl/multipayment/3bdc072c-fe57-4468-86e6-fc9c34a912eb",
+    800: "https://paywall.pay.ing.pl/multipayment/941ecc8f-2818-4f57-b033-6afa3563dd3f",
+  },
+  // Adres skryptu Google zapisującego zamówienia bonów (zamowienia/README.md). Pusty = formularz wysyła zamówienie przez WhatsApp/e-mail.
+  zamowieniaUrl: "",
+  czasWysylki: "1 dnia roboczego od zaksięgowania wpłaty", // używane po „w ciągu”
+  metodyIngPay: "BLIK, szybki przelew internetowy, karta płatnicza, Google Pay, Apple Pay i płatności odroczone",
   obszar: ["Komprachcice", "Opole", "Prószków", "Dąbrowa", "Skorogoszcz", "Domecko", "Dziekaństwo", "Ochodze", "Osiny", "Polska Nowa Wieś", "Wawelno"],
 };

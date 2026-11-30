@@ -37,7 +37,8 @@ export function wszystkie() {
     <li><b>Konsument</b> – Klient będący osobą fizyczną, który zawiera umowę niezwiązaną bezpośrednio z jego działalnością gospodarczą lub zawodową.</li>
     <li><b>Przedsiębiorca na prawach Konsumenta</b> – Klient, będący osobą fizyczną, zawierający umowę sprzedaży bezpośrednio związaną z jego działalnością gospodarczą, gdy z treści tej umowy wynika, że nie posiada ona dla tego przedsiębiorcy zawodowego charakteru, wynikającego w szczególności z przedmiotu wykonywanej przez niego działalności gospodarczej, udostępnionego na podstawie przepisów o Centralnej Ewidencji i Informacji o Działalności Gospodarczej.</li>
     <li><b>Bon</b> – bon podarunkowy na naprawę roweru o wartości 300, 500 lub 800 zł, opisany na stronie <a href="/bon-podarunkowy-rower/">Bon podarunkowy</a>.</li>
-    <li><b>Link do płatności</b> – jednorazowy odnośnik do zapłaty za konkretne zamówienie, wygenerowany przez Sprzedawcę w systemie płatności ING Pay i przesłany Klientowi.</li>
+    <li><b>Link do płatności</b> – odnośnik do zapłaty w systemie płatności ING Pay: stały link przypisany do danego bonu (300, 500 lub 800 zł), do którego Klient przechodzi ze strony po złożeniu zamówienia, albo link na kwotę konkretnego zamówienia przesłany Klientowi przez Sprzedawcę.</li>
+    <li><b>Formularz zamówienia</b> – formularz na stronie <a href="/bon-podarunkowy-rower/#zamowienie">Bon podarunkowy</a>, w którym Klient podaje dane potrzebne do realizacji zamówienia bonu.</li>
   </ul>
 
   <h2>§ 3. Co można zamówić</h2>
@@ -49,21 +50,23 @@ export function wszystkie() {
   <p>Strona nie ma koszyka ani konta Klienta. Części sprzedawane na Allegro kupuje się na zasadach i według regulaminu Allegro – ten regulamin ich nie dotyczy.</p>
 
   <h2>§ 4. Składanie zamówień i zawarcie umowy</h2>
+  <p><b>Zamówienie bonu przez stronę:</b></p>
   <ol>
-    <li>Zamówienie składa się przez <a href="/bon-podarunkowy-rower/#zamowienie">formularz zamówienia bonu</a>, na WhatsApp, telefonicznie, e-mailem albo osobiście w warsztacie.</li>
-    <li>Do realizacji zamówienia potrzebujemy imienia i nazwiska, adresu e-mail lub numeru telefonu, a przy fakturze – danych do faktury. Podanie danych jest dobrowolne, ale bez nich nie zrealizujemy zamówienia. Zasady przetwarzania danych opisuje <a href="/prywatnosc/">Polityka prywatności</a>.</li>
-    <li>Sprzedawca potwierdza zamówienie (e-mailem, SMS-em lub w komunikatorze) i podaje jego łączną cenę oraz koszt dostawy. Umowa zostaje zawarta z chwilą tego potwierdzenia.</li>
-    <li>Klient akceptuje regulamin, zaznaczając pole w formularzu zamówienia albo potwierdzając zamówienie po otrzymaniu odnośnika do regulaminu.</li>
+    <li>Klient wybiera bon w formularzu zamówienia i podaje: imię osoby obdarowanej (opcjonalnie), sposób dostawy (z adresem albo kodem paczkomatu, jeśli wybiera wysyłkę), rodzaj dokumentu sprzedaży – paragon albo faktura (przy fakturze: nazwę firmy, NIP i adres), swoje imię i nazwisko, adres e-mail oraz – przy paczkomacie – numer telefonu.</li>
+    <li>Klient akceptuje Regulamin i Politykę prywatności oraz wyraża zgodę na przetwarzanie danych w celu realizacji zamówienia, zaznaczając pola w formularzu (pola nie są domyślnie zaznaczone). Podanie danych jest dobrowolne, ale bez nich zamówienia nie da się zrealizować.</li>
+    <li>Po kliknięciu „Przejdź do płatności” zamówienie zostaje zapisane z numerem (np. BON-0012), Klient otrzymuje e-mailem potwierdzenie złożenia zamówienia, a strona przekierowuje go do linku do płatności ING Pay na kwotę wybranego bonu. Na stronie płatności Klient podaje imię, nazwisko i adres e-mail – ten sam co w formularzu zamówienia.</li>
+    <li><b>Umowa zostaje zawarta z chwilą skutecznej zapłaty</b> (potwierdzenie płatności w systemie ING Pay). Zamówienie nieopłacone w ciągu 7 dni Sprzedawca może anulować; wcześniej może raz przypomnieć Klientowi e-mailem o nieudanej płatności.</li>
+    <li>Jedno zamówienie przez stronę obejmuje jeden bon. Przy kilku bonach Klient składa kilka zamówień albo kontaktuje się ze Sprzedawcą.</li>
   </ol>
+  <p><b>Inne zamówienia:</b> części, usługi serwisowe i bony można zamówić także telefonicznie, przez WhatsApp, e-mailem albo osobiście w warsztacie. Sprzedawca potwierdza wtedy zamówienie i jego cenę, a przy płatności online przesyła Klientowi link do płatności ING Pay na kwotę zamówienia (e-mailem, SMS-em albo w komunikatorze). Umowa zostaje zawarta z chwilą potwierdzenia zamówienia przez Sprzedawcę.</p>
 
   <h2 id="platnosci">§ 5. Płatności – linki do płatności ING Pay</h2>
   <ol>
-    <li><b>Transakcje online realizowane są wyłącznie przez linki do płatności.</b> Po potwierdzeniu zamówienia Sprzedawca generuje w systemie ING Pay link do płatności na kwotę zamówienia i przesyła go Klientowi e-mailem, SMS-em lub komunikatorem (WhatsApp).</li>
-    <li>${firma.platnosciOnline} W ING Pay dostępne są m.in.: ${firma.metodyIngPay}. Aktualną listę metod Klient widzi na stronie płatności po kliknięciu linku.</li>
+    <li><b>Transakcje online realizowane są wyłącznie przez linki do płatności ING Pay</b> – stałe linki przypisane do bonów (przy zamówieniu przez stronę) albo linki na kwotę konkretnego zamówienia przesłane przez Sprzedawcę.</li>
+    <li>${firma.platnosciOnline} W ING Pay dostępne są m.in.: ${firma.metodyIngPay}. Aktualną listę metod Klient widzi na stronie płatności.</li>
     <li>Na miejscu w warsztacie można zapłacić: ${firma.platnosciNaMiejscu}. Firmy mogą zapłacić przelewem na podstawie faktury.</li>
-    <li>Termin zapłaty przez link do płatności: 3 dni od jego otrzymania. Po tym czasie Sprzedawca może anulować zamówienie.</li>
-    <li>Realizacja zamówienia zaczyna się po otrzymaniu potwierdzenia płatności z ING Pay. Do każdej sprzedaży Sprzedawca wystawia paragon lub fakturę.</li>
-    <li>Sprzedawca nie zbiera ani nie przechowuje danych kart płatniczych – płatność obsługuje w całości ING Bank Śląski S.A.</li>
+    <li>Do każdej sprzedaży Sprzedawca wystawia paragon albo – na życzenie Klienta – fakturę. Dokument wysyłamy e-mailem razem z bonem albo wydajemy przy odbiorze.</li>
+    <li>Sprzedawca nie zbiera ani nie przechowuje danych kart płatniczych ani danych logowania do banku – płatność obsługuje w całości ING Bank Śląski S.A.</li>
   </ol>
 
   <h2 id="dostawa">§ 6. Dostawa i jej koszty</h2>
@@ -74,7 +77,7 @@ export function wszystkie() {
     <li><b>Zamówione części</b> – odbiór osobisty w warsztacie: <b>0 zł</b>.</li>
     <li><b>Transport roweru do serwisu</b> – w strefie Skorogoszcz – Opole – Komprachcice bezpłatny przy naprawie powyżej 200 zł, przy tańszej naprawie 25 zł (<a href="/transport-rowerow/">szczegóły</a>).</li>
   </ul>
-  <p>Bony wysyłamy po zaksięgowaniu płatności. Do wysyłki do paczkomatu potrzebny jest numer telefonu i kod paczkomatu, do listu – adres. Części nie wysyłamy. Inne koszty dostawy niż wymienione wyżej nie występują. Oferowany asortyment nie podlega ograniczeniom w obrocie.</p>
+  <p><b>Termin realizacji:</b> bon wysyłamy (list, paczkomat, PDF) albo przygotowujemy do odbioru w ciągu ${firma.czasWysylki}. Termin doręczenia listu lub paczki zależy od Poczty Polskiej lub InPost. Do wysyłki do paczkomatu potrzebny jest numer telefonu i kod paczkomatu, do listu – adres. Części nie wysyłamy. Inne koszty dostawy niż wymienione wyżej nie występują. Oferowany asortyment nie podlega ograniczeniom w obrocie.</p>
 
   <h2>§ 7. Bon podarunkowy</h2>
   <ol>
@@ -136,12 +139,12 @@ export function wszystkie() {
     <p>${firma.platnosciOnline}</p>
     ${metodyIngPay()}
     <ol class="kroki">
-      <li>Składasz zamówienie: <a href="/bon-podarunkowy-rower/#zamowienie">formularz bonu</a>, WhatsApp, telefon albo e-mail.</li>
-      <li>Potwierdzamy zamówienie i wysyłamy Ci <b>link do płatności</b> ING Pay – e-mailem, SMS-em albo na WhatsApp.</li>
-      <li>Klikasz link i płacisz wybraną metodą: ${firma.metodyIngPay}.</li>
-      <li>Po potwierdzeniu płatności wysyłamy bon albo realizujemy zamówienie i wystawiamy paragon lub fakturę.</li>
+      <li><b>Bon:</b> wypełniasz <a href="/bon-podarunkowy-rower/#zamowienie">formularz zamówienia</a> i klikasz „Przejdź do płatności” – trafiasz prosto do <b>linku do płatności ING Pay</b> na kwotę bonu.</li>
+      <li><b>Części i usługi:</b> po zamówieniu telefonicznym, na WhatsApp albo e-mailem wysyłamy Ci link do płatności ING Pay na kwotę zamówienia.</li>
+      <li>Płacisz wybraną metodą: ${firma.metodyIngPay}.</li>
+      <li>W ciągu ${firma.czasWysylki} wysyłamy bon albo realizujemy zamówienie i wystawiamy paragon lub fakturę – jak wybierzesz.</li>
     </ol>
-    <p class="drobny">Link jest ważny 3 dni. Nie znamy i nie przechowujemy danych Twojej karty – płatność obsługuje ING Bank Śląski S.A.</p>
+    <p class="drobny">Nie znamy i nie przechowujemy danych Twojej karty ani logowania do banku – płatność obsługuje ING Bank Śląski S.A.</p>
   </div>
   <div class="tresc">
     <h2>Płatność w warsztacie</h2>

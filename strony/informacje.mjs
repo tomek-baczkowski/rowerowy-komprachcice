@@ -8,6 +8,112 @@ ${tresc}`;
   return { sciezka, tytulKrotki: nazwa, html: strona({ sciezka, tytul, opis, tresc: html, schema, okruszki, foto: fotoOg }) };
 }
 
+// Formularz zamówienia bonu. Gdy jest adres skryptu (firma.zamowieniaUrl): zapis zamówienia + przejście do ING Pay.
+// Bez skryptu: zamówienie wysyłane przez WhatsApp albo e-mail (tryb zapasowy).
+function formularzBonu() {
+  const online = Boolean(firma.zamowieniaUrl);
+  const przyciski = online
+    ? `<button class="btn btn--wa" type="submit" value="platnosc" data-platnosc-tekst>Przejdź do płatności</button>`
+    : `<button class="btn btn--wa" type="submit" value="whatsapp">${ikony.wa}Wyślij zamówienie na WhatsApp</button>
+      <button class="btn btn--tel" type="submit" value="email">Wyślij zamówienie e-mailem</button>`;
+  return `<p>${online ? "Wypełnij formularz i przejdź do płatności ING Pay. Dane do dostawy i faktury podajesz tylko tutaj." : "Wypełnij formularz – odpowiemy z potwierdzeniem i linkiem do płatności ING Pay."}</p>
+  <form class="formularz" data-zamowienie${online ? ` data-endpoint="${firma.zamowieniaUrl}"` : ""} data-linki='${JSON.stringify(firma.linkiIngPay)}' novalidate>
+    <fieldset>
+      <legend>Wartość bonu</legend>
+      <label class="opcja"><input type="radio" name="bon" value="300" required><span>Bon 300 zł</span></label>
+      <label class="opcja"><input type="radio" name="bon" value="500"><span>Bon 500 zł</span></label>
+      <label class="opcja"><input type="radio" name="bon" value="800"><span>Bon 800 zł</span></label>
+    </fieldset>
+    <label>Dla kogo bon? <span class="drobny">(opcjonalnie – wpiszemy imię na bonie)</span> <input type="text" name="obdarowany" maxlength="60"></label>
+    <fieldset>
+      <legend>Dostawa bonu (zawsze 0 zł)</legend>
+      <label class="opcja"><input type="radio" name="dostawa" value="odbior" required><span>Odbiór osobisty w warsztacie – 0 zł</span></label>
+      <label class="opcja" data-wysylka><input type="radio" name="dostawa" value="list" data-adres="adres"><span>List polecony priorytetowy – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
+      <label class="opcja" data-wysylka><input type="radio" name="dostawa" value="paczkomat" data-adres="paczkomat"><span>Paczkomat InPost – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
+      <label class="opcja"><input type="radio" name="dostawa" value="pdf"><span>PDF e-mailem do samodzielnego wydruku – 0 zł</span></label>
+    </fieldset>
+    <label data-pole="adres" hidden>Adres do wysyłki <span class="drobny">(imię i nazwisko odbiorcy, ulica i numer, kod, miejscowość)</span> <textarea name="adres" rows="3" autocomplete="street-address"></textarea></label>
+    <label data-pole="paczkomat" hidden>Kod paczkomatu InPost <input type="text" name="paczkomat" placeholder="np. OPO01M" maxlength="12"></label>
+    <fieldset>
+      <legend>Dokument sprzedaży</legend>
+      <label class="opcja"><input type="radio" name="dokument" value="paragon" required checked><span>Paragon</span></label>
+      <label class="opcja"><input type="radio" name="dokument" value="faktura" data-adres="faktura"><span>Faktura</span></label>
+    </fieldset>
+    <div data-pole="faktura" class="formularz-grupa" hidden>
+      <label>Nazwa firmy <input type="text" name="firma" autocomplete="organization"></label>
+      <label>NIP <input type="text" name="nip" inputmode="numeric" placeholder="10 cyfr"></label>
+      <label>Adres firmy <input type="text" name="adresFirmy" placeholder="ulica i numer, kod, miejscowość"></label>
+    </div>
+    <label>Twoje imię i nazwisko <input type="text" name="kupujacy" autocomplete="name" required></label>
+    <label>Twój e-mail <span class="drobny">(wyślemy potwierdzenie; podaj ten sam przy płatności)</span> <input type="email" name="email" autocomplete="email" required></label>
+    <label>Telefon <span class="drobny">(opcjonalnie; wymagany przy paczkomacie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
+    <label class="pulapka" aria-hidden="true">Strona www <input type="text" name="firma_www" tabindex="-1" autocomplete="off"></label>
+    <label class="zgoda"><input type="checkbox" name="zgodaRegulamin" required><span>Akceptuję <a href="/regulamin/">Regulamin</a> i <a href="/prywatnosc/">Politykę prywatności</a>. <span class="drobny">(wymagane)</span></span></label>
+    <label class="zgoda"><input type="checkbox" name="zgodaDane" required><span>Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia. <span class="drobny">(wymagane)</span></span></label>
+    <p class="formularz-blad" role="alert" hidden></p>
+    <div class="przyciski">
+      ${przyciski}
+    </div>
+    <p class="drobny">${online
+      ? "Po kliknięciu zapiszemy zamówienie, wyślemy Ci potwierdzenie mailem i przeniesiemy Cię do płatności ING Pay. Jedno zamówienie to jeden bon."
+      : "Formularz nie zapisuje danych na stronie – po kliknięciu otworzy się WhatsApp albo Twoja poczta z gotową wiadomością do wysłania."} Podanie danych jest dobrowolne, ale bez nich nie zrealizujemy zamówienia.</p>
+  </form>`;
+}
+
+// Strony, na które wraca klient z ING Pay (adresy powrotu ustawione w panelu ING). Bez indeksowania.
+function powrot({ sciezka, nazwa, h1, wstep, tresc }) {
+  const okruszki = [["/bon-podarunkowy-rower/", "Bon podarunkowy"], [sciezka, nazwa]];
+  return {
+    sciezka, ukryta: true,
+    html: strona({ sciezka, tytul: `${nazwa} | Warsztat Komprachcice`, opis: nazwa, okruszki, noindex: true,
+      tresc: `<section class="naglowek-strony"><div class="wrap">
+  <p class="okruszki"><a href="/">Strona główna</a> / <a href="/bon-podarunkowy-rower/">Bon podarunkowy</a></p>
+  <h1>${h1}</h1>
+  <p class="wstep">${wstep}</p>
+</div></section>
+<section class="sekcja"><div class="wrap tresc" data-powrot="${sciezka}">${tresc}</div></section>` }),
+  };
+}
+
+function stronyPowrotu() {
+  const kontakt = `<p>Pytania? Zadzwoń albo napisz na WhatsApp: <a href="tel:${firma.telefonLink}" data-kontakt="telefon" data-miejsce="powrot">${firma.telefon}</a>, e-mail <a href="mailto:${firma.email}" data-kontakt="email" data-miejsce="powrot">${firma.email}</a>.</p>`;
+  const ponow = `<div class="przyciski">${Object.entries(firma.linkiIngPay).map(([k, u]) => `<a class="btn btn--wa" href="${u}" data-ponow="${k}">Zapłać za bon ${k} zł</a>`).join("")}</div>`;
+  return [
+    powrot({
+      sciezka: "/bon-podarunkowy-rower/dziekujemy/", nazwa: "Dziękujemy za zakup bonu",
+      h1: "Dziękujemy! Płatność przyjęta",
+      wstep: `Bon wyślemy albo przygotujemy do odbioru w ciągu ${firma.czasWysylki}.`,
+      tresc: `<p data-nr hidden>Numer zamówienia: <b></b></p>
+<ul>
+  <li>Potwierdzenie zamówienia przyszło na Twój e-mail (sprawdź też folder Oferty lub Spam).</li>
+  <li>Odbiór osobisty: napiszemy albo zadzwonimy, gdy bon będzie gotowy – ${firma.ulica}, ${firma.kod} ${firma.miasto}, pon.–pt. 9–16, sob. 9–13.</li>
+  <li>List polecony priorytetowy albo paczkomat: wyślemy w ciągu ${firma.czasWysylki}. PDF przyjdzie mailem.</li>
+  <li>Paragon albo fakturę wyślemy mailem razem z bonem albo wydamy przy odbiorze.</li>
+</ul>
+${kontakt}`,
+    }),
+    powrot({
+      sciezka: "/bon-podarunkowy-rower/platnosc-nieudana/", nazwa: "Płatność nieudana",
+      h1: "Płatność się nie udała",
+      wstep: "Nic się nie stało – Twoje zamówienie mamy zapisane. Możesz spróbować jeszcze raz (podaj ten sam e-mail).",
+      tresc: `${ponow}
+<p>Link do płatności znajdziesz też w mailu z potwierdzeniem zamówienia. Jeśli płatność znów się nie uda, zadzwoń – przygotujemy płatność inną drogą albo sprzedamy bon na miejscu.</p>
+${kontakt}`,
+    }),
+    powrot({
+      sciezka: "/bon-podarunkowy-rower/status-platnosci/", nazwa: "Status płatności",
+      h1: "Sprawdzamy płatność",
+      wstep: "Nie dostaliśmy jeszcze informacji, czy płatność się udała.",
+      tresc: `<ul>
+  <li>Jeśli zapłaciłeś: nic więcej nie musisz robić. Gdy wpłata się zaksięguje, wyślemy bon w ciągu ${firma.czasWysylki}.</li>
+  <li>Jeśli płatność została przerwana: spróbuj jeszcze raz poniżej albo z linku w mailu z potwierdzeniem zamówienia.</li>
+</ul>
+${ponow}
+${kontakt}`,
+    }),
+  ];
+}
+
 export function wszystkie() {
   const s = [];
 
@@ -18,9 +124,12 @@ export function wszystkie() {
     ["Czy mogę kupić za bon same akcesoria bez naprawy?", "Nie, bon jest na naprawę roweru. Części wchodzą w skład naprawy."],
     ["Czy bon trzeba wykorzystać za jednym razem?", "Nie. Bon można wykorzystać w maksymalnie dwóch wizytach – wykorzystaną kwotę zapisujemy na bonie."],
     ["Czy można wymienić bon na gotówkę?", "Nie. Niewykorzystanej reszty nie wypłacamy."],
-    ["Jak zapłacić za bon?", "Po zamówieniu wysyłamy Ci link do płatności ING Pay (e-mailem, SMS-em albo na WhatsApp). Płacisz BLIK-iem, szybkim przelewem, kartą, Google Pay albo Apple Pay. W warsztacie zapłacisz gotówką, kartą albo BLIK-iem. Zobacz <a href=\"/platnosci-i-dostawa/\">płatności i dostawa</a>."],
+    ["Jak zapłacić za bon?", "Online: po wypełnieniu formularza przechodzisz od razu do płatności ING Pay – BLIK, szybki przelew, karta, Google Pay, Apple Pay albo płatność odroczona. W warsztacie: gotówka, karta albo BLIK. Zobacz <a href=\"/platnosci-i-dostawa/\">płatności i dostawa</a>."],
+    ["Kiedy dostanę bon?", "W ciągu 1 dnia roboczego od zaksięgowania wpłaty wysyłamy bon (list, paczkomat, PDF) albo przygotowujemy go do odbioru w warsztacie."],
+    ["Paragon czy faktura?", "Wybierasz w formularzu. Przy fakturze podajesz nazwę firmy, NIP i adres – fakturę wyślemy mailem."],
+    ["Chcę kilka bonów – co zrobić?", "Każdy bon zamów osobno (jedno zamówienie = jedna płatność) albo zadzwoń – przygotujemy jedną płatność za kilka bonów."],
     ["Jak dostanę bon?", "Bon 300 zł odbierasz osobiście w warsztacie. Bony 500 zł i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu InPost – możesz je też odebrać osobiście. Każdy bon możemy na życzenie wysłać mailem jako PDF do samodzielnego wydruku. Dostawa zawsze 0 zł."],
-    ["Czy zdążę przed Mikołajem lub świętami?", "Bon wysyłamy po zaksięgowaniu płatności. Jeśli ma przyjść pocztą albo do paczkomatu, zamów z kilkudniowym zapasem. Na ostatnią chwilę najpewniej: odbiór w warsztacie albo PDF mailem. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
+    ["Czy zdążę przed Mikołajem lub świętami?", "Bon wysyłamy w ciągu 1 dnia roboczego od zaksięgowania płatności. Jeśli ma przyjść pocztą albo do paczkomatu, zamów z kilkudniowym zapasem. Na ostatnią chwilę najpewniej: odbiór w warsztacie albo PDF mailem. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
   ];
   s.push(prosta({
     sciezka: "/bon-podarunkowy-rower/", nazwa: "Bon podarunkowy",
@@ -34,9 +143,9 @@ export function wszystkie() {
 <section class="sekcja"><div class="wrap">
   <h2>Trzy bony</h2>
   <ul class="metki">
-    <li class="metka"><h3>Bon 300 zł</h3><p>Pełny przegląd roweru razem z drobnymi częściami, np. linkami, klockami, dętką. Dla każdego, kto jeździ rekreacyjnie, do pracy, po zakupy.</p><p class="cena">300 zł</p></li>
-    <li class="metka"><h3>Bon 500 zł</h3><p>Przywrócenie sprawności rowerowi, który wymaga więcej pracy: wymiana zużytego napędu, nowe opony i dętki, większe naprawy. Dla roweru, który dużo jeździ albo dawno nie był w serwisie.</p><p class="cena">500 zł</p></li>
-    <li class="metka"><h3>Bon 800 zł</h3><p>Dla wymagających: dokładna praca przy rowerze wysokiej klasy, droższe części, precyzyjne regulacje. Dla osób, które bardzo dużo jeżdżą.</p><p class="cena">800 zł</p></li>
+    <li class="metka"><h3>Bon 300 zł</h3><p>Pełny przegląd roweru razem z drobnymi częściami, np. linkami, klockami, dętką. Dla każdego, kto jeździ rekreacyjnie, do pracy, po zakupy.</p><p class="cena">300 zł</p><p><a class="btn btn--ciemny" href="#zamowienie" data-wybierz-bon="300">Kup bon 300 zł</a></p></li>
+    <li class="metka"><h3>Bon 500 zł</h3><p>Przywrócenie sprawności rowerowi, który wymaga więcej pracy: wymiana zużytego napędu, nowe opony i dętki, większe naprawy. Dla roweru, który dużo jeździ albo dawno nie był w serwisie.</p><p class="cena">500 zł</p><p><a class="btn btn--ciemny" href="#zamowienie" data-wybierz-bon="500">Kup bon 500 zł</a></p></li>
+    <li class="metka"><h3>Bon 800 zł</h3><p>Dla wymagających: dokładna praca przy rowerze wysokiej klasy, droższe części, precyzyjne regulacje. Dla osób, które bardzo dużo jeżdżą.</p><p class="cena">800 zł</p><p><a class="btn btn--ciemny" href="#zamowienie" data-wybierz-bon="800">Kup bon 800 zł</a></p></li>
   </ul>
 </div></section>
 <section class="sekcja sekcja--jasna"><div class="wrap dwie">
@@ -52,10 +161,11 @@ export function wszystkie() {
   <div>
     <h2>Jak kupić bon</h2>
     <ol class="kroki">
-      <li>Wypełnij <a href="#zamowienie">formularz zamówienia</a> albo napisz na WhatsApp, zadzwoń lub wyślij e-mail: ${firma.telefon}, <a href="mailto:${firma.email}?subject=Zam%C3%B3wienie%20bonu" data-kontakt="email" data-miejsce="bon">${firma.email}</a>.</li>
-      <li>Potwierdzamy zamówienie i wysyłamy Ci <b>link do płatności ING Pay</b> – płacisz BLIK-iem, przelewem, kartą, Google Pay albo Apple Pay.</li>
-      <li>Po zaksięgowaniu płatności: bon 300 zł odbierasz w warsztacie, bony 500 i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu (albo odbierasz osobiście). Na życzenie każdy bon także w PDF do wydruku. Dostawa zawsze 0 zł. Bon kupisz też na miejscu.</li>
+      <li>Wybierz bon i wypełnij <a href="#zamowienie">krótki formularz</a>: dla kogo, dostawa, paragon albo faktura.</li>
+      <li>Kliknij „Przejdź do płatności” i zapłać w ING Pay: BLIK, przelew, karta, Google Pay, Apple Pay albo płatność odroczona. Podaj ten sam e-mail co w formularzu.</li>
+      <li>Dostajesz mailem potwierdzenie zamówienia. W ciągu 1 dnia roboczego od zaksięgowania wpłaty: bon 300 zł czeka na odbiór w warsztacie, bony 500 i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu. Na życzenie każdy bon w PDF do wydruku. Dostawa zawsze 0 zł.</li>
     </ol>
+    <p class="drobny">Wolisz bez formularza? Bon kupisz też w warsztacie albo przez WhatsApp: ${firma.telefon}.</p>
     ${metodyIngPay()}
     <h2 style="margin-top:2.5rem">Jak wykorzystać</h2>
     <p>Umów naprawę i przywieź rower razem z bonem albo podaj jego numer. Wartość bonu odliczamy od naprawy roweru razem z częściami – w maksymalnie dwóch wizytach.</p>
@@ -63,41 +173,13 @@ export function wszystkie() {
 </div></section>
 <section class="sekcja sekcja--jasna" id="zamowienie"><div class="wrap">
   <h2>Zamów bon</h2>
-  <p>Wypełnij formularz i wybierz, jak go wysłać. Odpowiemy z potwierdzeniem i linkiem do płatności ING Pay.</p>
-  <form class="formularz" data-zamowienie novalidate>
-    <fieldset>
-      <legend>Wartość bonu</legend>
-      <label class="opcja"><input type="radio" name="bon" value="300 zł" required> Bon 300 zł</label>
-      <label class="opcja"><input type="radio" name="bon" value="500 zł"> Bon 500 zł</label>
-      <label class="opcja"><input type="radio" name="bon" value="800 zł"> Bon 800 zł</label>
-    </fieldset>
-    <label>Liczba bonów <input type="number" name="ile" min="1" max="20" value="1" required></label>
-    <fieldset>
-      <legend>Dostawa bonu (zawsze 0 zł)</legend>
-      <label class="opcja"><input type="radio" name="odbior" value="odbiór osobisty w warsztacie" required><span>Odbiór osobisty w warsztacie – 0 zł</span></label>
-      <label class="opcja" data-wysylka><input type="radio" name="odbior" value="list polecony priorytetowy" data-adres="adres"><span>List polecony priorytetowy – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
-      <label class="opcja" data-wysylka><input type="radio" name="odbior" value="paczkomat InPost" data-adres="paczkomat"><span>Paczkomat InPost – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
-      <label class="opcja"><input type="radio" name="odbior" value="PDF e-mailem do samodzielnego wydruku"><span>PDF e-mailem do samodzielnego wydruku – 0 zł</span></label>
-    </fieldset>
-    <label data-pole="adres" hidden>Adres do wysyłki listu <input type="text" name="adres" autocomplete="street-address" placeholder="ulica i numer, kod, miejscowość"></label>
-    <label data-pole="paczkomat" hidden>Kod paczkomatu InPost <input type="text" name="paczkomat" placeholder="np. OPO01M"></label>
-    <label>Imię i nazwisko <input type="text" name="nazwisko" autocomplete="name" required></label>
-    <label>E-mail <input type="email" name="email" autocomplete="email" required></label>
-    <label>Telefon <span class="drobny" data-tel-opis>(opcjonalnie; wymagany przy paczkomacie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
-    <label>Dane do faktury <span class="drobny">(opcjonalnie: nazwa firmy, NIP)</span> <input type="text" name="faktura"></label>
-    <label class="zgoda"><input type="checkbox" name="regulamin" required><span>Akceptuję <a href="/regulamin/">Regulamin</a> i <a href="/prywatnosc/">Politykę prywatności</a>. <span class="drobny">(wymagane)</span></span></label>
-    <label class="zgoda"><input type="checkbox" name="dane" required><span>Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia. <span class="drobny">(wymagane)</span></span></label>
-    <p class="formularz-blad" role="alert" hidden></p>
-    <div class="przyciski">
-      <button class="btn btn--wa" type="submit" value="whatsapp">${ikony.wa}Wyślij zamówienie na WhatsApp</button>
-      <button class="btn btn--tel" type="submit" value="email">Wyślij zamówienie e-mailem</button>
-    </div>
-    <p class="drobny">Formularz nie zapisuje danych na stronie – po kliknięciu otworzy się WhatsApp albo Twoja poczta z gotową wiadomością do wysłania. Podanie danych jest dobrowolne, ale bez nich nie zrealizujemy zamówienia.</p>
-  </form>
+  ${formularzBonu()}
 </div></section>
 <section class="sekcja"><div class="wrap"><h2>Pytania o bony</h2>${faqHtml(faqBon)}</div></section>
-${ctaPas("bon", "Zamów bon na prezent", "Napisz, jaką wartość wybierasz i czy bon ma być wydrukowany, czy w PDF.")}`,
+${ctaPas("bon", "Masz pytanie o bon?", "Zadzwoń albo napisz na WhatsApp – pomożemy wybrać wartość i sposób dostawy.")}`,
   }));
+
+  s.push(...stronyPowrotu());
 
   // ---------- Kontakt ----------
   s.push(prosta({
@@ -243,14 +325,14 @@ ${ctaPas("czesci", "Szukasz konkretnej części?", "Wyślij zdjęcie na WhatsApp
   <ul>
     <li>Imię i numer telefonu – przy przyjęciu roweru do serwisu, zamówieniu części lub transportu.</li>
     <li>Opcjonalnie: adres (przy odbiorze roweru), adres e-mail, dane do faktury, opis roweru i naprawy.</li>
-    <li>Przy zamówieniu bonu lub płatności online: imię i nazwisko, adres e-mail, opcjonalnie telefon i dane do faktury, a także informacje o płatności (kwota, data, status – bez danych karty).</li>
+    <li>Przy zamówieniu bonu przez stronę: Twoje imię i nazwisko, adres e-mail, opcjonalnie telefon; imię osoby obdarowanej (opcjonalnie); adres do wysyłki albo kod paczkomatu; przy fakturze nazwa firmy, NIP i adres; źródło wejścia na stronę (np. reklama na Facebooku); a także informacje o płatności z ING Pay (kwota, data, status – bez danych karty).</li>
     <li>Treść wiadomości, jeśli piszesz do nas przez WhatsApp, SMS lub e-mail.</li>
   </ul>
   <h2 id="dobrowolnosc">3. Podanie danych jest dobrowolne</h2>
   <p>Wszystkie dane podajesz nam dobrowolnie. Bez imienia i numeru telefonu lub adresu e-mail nie przyjmiemy jednak zlecenia ani zamówienia, a bez danych do faktury nie wystawimy faktury. Przeglądanie strony nie wymaga podawania żadnych danych.</p>
   <h2>4. Po co i na jakiej podstawie</h2>
   <ul>
-    <li>Realizacja zamówienia bonu, części lub usługi i obsługa płatności przez link do płatności ING Pay (art. 6 ust. 1 lit. b RODO – umowa).</li>
+    <li>Realizacja zamówienia bonu, części lub usługi, obsługa płatności przez link do płatności ING Pay i kontakt w sprawie nieopłaconego zamówienia (art. 6 ust. 1 lit. b RODO – umowa i działania przed jej zawarciem na Twoje żądanie).</li>
     <li>Realizacja zlecenia serwisowego, naprawy, zamówienia części, transportu: kontakt telefoniczny i SMS w sprawie wyceny, terminu, gotowości roweru (art. 6 ust. 1 lit. b RODO – umowa).</li>
     <li>Wystawianie paragonów i faktur, przechowywanie dokumentów księgowych (art. 6 ust. 1 lit. c RODO – obowiązek prawny).</li>
     <li>Obsługa reklamacji i gwarancji, dochodzenie roszczeń (art. 6 ust. 1 lit. f RODO – prawnie uzasadniony interes).</li>
@@ -265,7 +347,7 @@ ${ctaPas("czesci", "Szukasz konkretnej części?", "Wyślij zdjęcie na WhatsApp
     <li>Dokumenty księgowe (paragony, faktury): przez okres wymagany przepisami podatkowymi.</li>
   </ul>
   <h2>6. Komu przekazujemy dane</h2>
-  <p>Tylko tym, którzy pomagają nam prowadzić serwis: biuro księgowe oraz dostawcy narzędzi – baza klientów (Notion), system sprzedaży i magazynu (Base), poczta e-mail, WhatsApp, operator SMS, hosting strony. Przy płatności online dane potrzebne do płatności (adres e-mail, kwota, numer zamówienia) otrzymuje ING Bank Śląski S.A. z siedzibą w Katowicach, który obsługuje system płatności ING Pay. Nie sprzedajemy danych.</p>
+  <p>Tylko tym, którzy pomagają nam prowadzić serwis: biuro księgowe oraz dostawcy narzędzi – baza klientów (Notion), system sprzedaży i magazynu (Base), poczta e-mail, WhatsApp, operator SMS, hosting strony. Zamówienia bonów złożone przez stronę zapisujemy w arkuszu Google i potwierdzamy z poczty Gmail (Google Ireland Limited; Google może przetwarzać dane także w USA na podstawie EU-US Data Privacy Framework). Przy płatności online dane podane na stronie płatności (imię, nazwisko, adres e-mail) i dane transakcji otrzymuje ING Bank Śląski S.A. z siedzibą w Katowicach, który obsługuje system płatności ING Pay. Nie sprzedajemy danych.</p>
   <h2>7. Twoje prawa</h2>
   <p>W każdej chwili masz prawo wglądu do swoich danych i ich zmiany (sprostowania), a także żądania niezwłocznego ich usunięcia („prawo do zapomnienia”), ograniczenia przetwarzania, sprzeciwu, przeniesienia danych i wycofania zgody. Żądania dotyczące danych osobowych możesz zgłaszać mailowo na adres administratora: <a href="mailto:${firma.email}">${firma.email}</a>.</p>
   <p>Masz prawo wniesienia skargi do organu nadzorczego zajmującego się ochroną danych osobowych, którym jest Prezes Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>
@@ -274,7 +356,7 @@ ${ctaPas("czesci", "Szukasz konkretnej części?", "Wyślij zdjęcie na WhatsApp
   <h2 id="wypis">9. Jak wypisać się z przypomnień</h2>
   <p>Odpisz „STOP” na SMS z przypomnieniem albo napisz na <a href="mailto:${firma.email}?subject=Wypis%20z%20przypomnie%C5%84">${firma.email}</a> i podaj numer telefonu. Usuniemy go z listy przypomnień.</p>
   <h2>10. Strona internetowa</h2>
-  <p>Strona nie wymaga podawania danych. Jeśli wypełnisz formularz zamówienia bonu, dane nie są zapisywane na stronie – formularz tylko przygotowuje wiadomość, którą sam wysyłasz przez WhatsApp lub e-mail. Mapa Google na stronie kontaktu wczytuje się dopiero po kliknięciu – wtedy obowiązuje polityka prywatności Google. Kliknięcie WhatsApp otwiera aplikację firmy Meta – obowiązuje wtedy także polityka prywatności WhatsApp.</p>
+  <p>Strona nie wymaga podawania danych. Jeśli wypełnisz formularz zamówienia bonu, dane trafiają do naszego arkusza zamówień (Google), wysyłamy Ci potwierdzenie mailem, a strona przenosi Cię do płatności ING Pay. Jeśli płatność się nie uda, możemy raz napisać do Ciebie w sprawie tego zamówienia – nie wysyłamy na ten adres reklam. Mapa Google na stronie kontaktu wczytuje się dopiero po kliknięciu – wtedy obowiązuje polityka prywatności Google. Kliknięcie WhatsApp otwiera aplikację firmy Meta – obowiązuje wtedy także polityka prywatności WhatsApp.</p>
   <p><b>Statystyki odwiedzin (Google Analytics).</b> Jeśli wyrazisz zgodę w okienku na dole strony, liczymy odwiedziny narzędziem Google Analytics 4 (Google Ireland Limited). Zapisuje ono na Twoim urządzeniu pliki cookie (<code>_ga</code>, <code>_ga_*</code>) i przekazuje Google m.in. odwiedzane podstrony, źródło wejścia (np. wyszukiwarka, Facebook), przybliżoną lokalizację (miasto, kraj), rodzaj urządzenia i przeglądarki oraz kliknięcia w e-mail, telefon i WhatsApp. Nie łączymy tych danych z imieniem ani nazwiskiem i nie używamy ich do reklam: sygnały Google i personalizacja reklam są wyłączone. Podstawa prawna: Twoja zgoda (art. 6 ust. 1 lit. a RODO i art. 399 Prawa komunikacji elektronicznej). Dane w Google Analytics przechowujemy 14 miesięcy. Google może przetwarzać je także w USA, na podstawie programu EU-US Data Privacy Framework. Twój wybór zapamiętujemy w pamięci przeglądarki. Bez zgody strona nie zapisuje plików cookie i nie łączy się z Google Analytics. Zgodę możesz w każdej chwili zmienić lub wycofać: <a href="#" data-zgody>ustawienia statystyk</a>. Szczegóły plików cookies: <a href="/polityka-cookies/">Polityka cookies</a>.</p>
 </div></section>`,
   }));
