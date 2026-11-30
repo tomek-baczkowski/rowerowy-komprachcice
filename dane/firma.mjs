@@ -51,7 +51,12 @@ export const firma = {
   },
   // Adres skryptu Google zapisującego zamówienia bonów (zamowienia/README.md). Pusty = formularz wysyła zamówienie przez WhatsApp/e-mail.
   zamowieniaUrl: "https://script.google.com/macros/s/AKfycbwPmFy6uLJ6OgiM_N2CvLyeO1I9U8mHrmWRKI5tqBcBuGJSTp2cIBLZgtTfRc4XW37Kcw/exec",
-  czasWysylki: "1 dnia roboczego od zaksięgowania wpłaty", // używane po „w ciągu”
+  // Termin wysyłki bonu (Tomek, 30.11.2026) – jedno brzmienie na stronie bonu, w FAQ, regulaminie, płatnościach i dostawie, na stronach powrotu.
+  // Ten sam tekst jest w mailu z potwierdzeniem: zamowienia/Kod.gs (USTAWIENIA.terminWysylki) – zmieniaj w obu miejscach.
+  terminWysylki: "Zamówienia opłacone do 18:00 wysyłamy tego samego dnia.",
+  terminPozniej: "Opłacone po 18:00 – następnego dnia.",
+  hasloWysylki: "Bon wysyłamy tego samego dnia",
+  hasloPdf: "PDF możesz od razu wydrukować albo przesłać mailem.",
   metodyIngPay: "BLIK, szybki przelew internetowy, karta płatnicza, Google Pay, Apple Pay i płatności odroczone",
   obszar: ["Komprachcice", "Opole", "Prószków", "Dąbrowa", "Skorogoszcz", "Domecko", "Dziekaństwo", "Ochodze", "Osiny", "Polska Nowa Wieś", "Wawelno"],
 };

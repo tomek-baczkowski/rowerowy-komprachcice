@@ -27,10 +27,10 @@ function formularzBonu() {
     <label>Dla kogo bon? <span class="drobny">(opcjonalnie – wpiszemy imię na bonie)</span> <input type="text" name="obdarowany" maxlength="60"></label>
     <fieldset>
       <legend>Dostawa bonu (zawsze 0 zł)</legend>
-      <label class="opcja"><input type="radio" name="dostawa" value="odbior" required><span>Odbiór osobisty w warsztacie – 0 zł</span></label>
+      <label class="opcja opcja--najszybsza"><input type="radio" name="dostawa" value="pdf" required checked><span>PDF e-mailem do samodzielnego wydruku – 0 zł <span class="znacznik">najszybciej</span><span class="drobny">Opłacone do 18:00 – wysyłamy tego samego dnia. Wydrukujesz od razu albo prześlesz mailem.</span></span></label>
+      <label class="opcja"><input type="radio" name="dostawa" value="odbior"><span>Odbiór osobisty w warsztacie – 0 zł</span></label>
       <label class="opcja" data-wysylka><input type="radio" name="dostawa" value="list" data-adres="adres"><span>List polecony priorytetowy – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
       <label class="opcja" data-wysylka><input type="radio" name="dostawa" value="paczkomat" data-adres="paczkomat"><span>Paczkomat InPost – 0 zł <span class="drobny">(bony 500 i 800 zł)</span></span></label>
-      <label class="opcja"><input type="radio" name="dostawa" value="pdf"><span>PDF e-mailem do samodzielnego wydruku – 0 zł</span></label>
     </fieldset>
     <label data-pole="adres" hidden>Adres do wysyłki <span class="drobny">(imię i nazwisko odbiorcy, ulica i numer, kod, miejscowość)</span> <textarea name="adres" rows="3" autocomplete="street-address"></textarea></label>
     <label data-pole="paczkomat" hidden>Kod paczkomatu InPost <input type="text" name="paczkomat" placeholder="np. OPO01M" maxlength="12"></label>
@@ -47,6 +47,7 @@ function formularzBonu() {
     <label>Twoje imię i nazwisko <input type="text" name="kupujacy" autocomplete="name" required></label>
     <label>Twój e-mail <span class="drobny">(wyślemy potwierdzenie; podaj ten sam przy płatności)</span> <input type="email" name="email" autocomplete="email" required></label>
     <label>Telefon <span class="drobny">(opcjonalnie; wymagany przy paczkomacie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
+    <div hidden>${["utm_source", "utm_medium", "utm_campaign", "utm_content", "fbclid"].map((n) => `<input type="hidden" name="${n}" value="">`).join("")}</div>
     <div class="pulapka" aria-hidden="true"><label>Nie wypełniaj tego pola <input type="text" name="pole_kontrolne_x9" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></label></div>
     <label class="zgoda"><input type="checkbox" name="zgodaRegulamin" required><span>Akceptuję <a href="/regulamin/">Regulamin</a> i <a href="/prywatnosc/">Politykę prywatności</a>. <span class="drobny">(wymagane)</span></span></label>
     <label class="zgoda"><input type="checkbox" name="zgodaDane" required><span>Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia. <span class="drobny">(wymagane)</span></span></label>
@@ -82,12 +83,12 @@ function stronyPowrotu() {
     powrot({
       sciezka: "/bon-podarunkowy-rower/dziekujemy/", nazwa: "Dziękujemy za zakup bonu",
       h1: "Dziękujemy! Płatność przyjęta",
-      wstep: `Bon wyślemy albo przygotujemy do odbioru w ciągu ${firma.czasWysylki}.`,
+      wstep: `${firma.terminWysylki} ${firma.terminPozniej}`,
       tresc: `<p data-nr hidden>Numer zamówienia: <b></b></p>
 <ul>
   <li>Potwierdzenie zamówienia przyszło na Twój e-mail (sprawdź też folder Oferty lub Spam).</li>
-  <li>Odbiór osobisty: napiszemy albo zadzwonimy, gdy bon będzie gotowy – ${firma.ulica}, ${firma.kod} ${firma.miasto}, pon.–pt. 9–16, sob. 9–13.</li>
-  <li>List polecony priorytetowy albo paczkomat: wyślemy w ciągu ${firma.czasWysylki}. PDF przyjdzie mailem.</li>
+  <li>Odbiór osobisty: przygotujemy bon w tym samym terminie i napiszemy albo zadzwonimy, gdy będzie gotowy – ${firma.ulica}, ${firma.kod} ${firma.miasto}, pon.–pt. 9–16, sob. 9–13.</li>
+  <li>PDF przyjdzie mailem – możesz go od razu wydrukować albo przesłać dalej. List polecony priorytetowy albo paczkomat nadamy w tym samym terminie.</li>
   <li>Paragon albo fakturę wyślemy mailem razem z bonem albo wydamy przy odbiorze.</li>
 </ul>
 ${kontakt}`,
@@ -105,7 +106,7 @@ ${kontakt}`,
       h1: "Sprawdzamy płatność",
       wstep: "Nie dostaliśmy jeszcze informacji, czy płatność się udała.",
       tresc: `<ul>
-  <li>Jeśli zapłaciłeś: nic więcej nie musisz robić. Gdy wpłata się zaksięguje, wyślemy bon w ciągu ${firma.czasWysylki}.</li>
+  <li>Jeśli zapłaciłeś: nic więcej nie musisz robić. ${firma.terminWysylki} ${firma.terminPozniej}</li>
   <li>Jeśli płatność została przerwana: spróbuj jeszcze raz poniżej albo z linku w mailu z potwierdzeniem zamówienia.</li>
 </ul>
 ${ponow}
@@ -118,34 +119,62 @@ export function wszystkie() {
   const s = [];
 
   // ---------- Bon ----------
+  // Strona pod ruch z reklam Facebook/Instagram (telefony): zakup na pierwszym ekranie, kwota z adresu ?bon=300|500|800.
+  const bony = [
+    { kwota: 300, krotko: "Przegląd roweru z drobnymi częściami.", dlugo: "Pełny przegląd roweru razem z drobnymi częściami, np. linkami, klockami, dętką. Dla każdego, kto jeździ rekreacyjnie, do pracy, po zakupy." },
+    { kwota: 500, krotko: "Większa naprawa: napęd, opony, dętki.", dlugo: "Przywrócenie sprawności rowerowi, który wymaga więcej pracy: wymiana zużytego napędu, nowe opony i dętki, większe naprawy. Dla roweru, który dużo jeździ albo dawno nie był w serwisie." },
+    { kwota: 800, krotko: "Rower wysokiej klasy i droższe części.", dlugo: "Dla wymagających: dokładna praca przy rowerze wysokiej klasy, droższe części, precyzyjne regulacje. Dla osób, które bardzo dużo jeżdżą." },
+  ];
   const faqBon = [
+    ["Czy zdążę przed Świętami?", `Tak. ${firma.terminWysylki} Najszybciej jest z PDF: przyjdzie mailem, a ${firma.hasloPdf.charAt(0).toLowerCase() + firma.hasloPdf.slice(1)} List polecony i paczkomat potrzebują jeszcze czasu na doręczenie, więc zamów je z kilkudniowym zapasem. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da.`],
+    ["Kiedy dostanę bon?", `${firma.terminWysylki} ${firma.terminPozniej} Dotyczy to PDF mailem, listu, paczkomatu i przygotowania bonu do odbioru w warsztacie (odbiór w godzinach otwarcia).`],
+    ["Jak dostanę bon?", "Każdy bon wyślemy mailem jako PDF do samodzielnego wydruku – to najszybciej. Bony 500 zł i 800 zł możemy też wysłać gratis listem poleconym priorytetowym albo do paczkomatu InPost. Każdy bon odbierzesz też osobiście w warsztacie. Dostawa zawsze 0 zł."],
     ["Jak długo ważny jest bon?", "12 miesięcy od daty zakupu. Data ważności jest na bonie."],
     ["Czy bon obejmuje części?", "Tak – części zamienne potrzebne do naprawy są w ramach bonu."],
     ["Czy mogę kupić za bon same akcesoria bez naprawy?", "Nie, bon jest na naprawę roweru. Części wchodzą w skład naprawy."],
     ["Czy bon trzeba wykorzystać za jednym razem?", "Nie. Bon można wykorzystać w maksymalnie dwóch wizytach – wykorzystaną kwotę zapisujemy na bonie."],
     ["Czy można wymienić bon na gotówkę?", "Nie. Niewykorzystanej reszty nie wypłacamy."],
     ["Jak zapłacić za bon?", "Online: po wypełnieniu formularza przechodzisz od razu do płatności ING Pay – BLIK, szybki przelew, karta, Google Pay, Apple Pay albo płatność odroczona. W warsztacie: gotówka, karta albo BLIK. Zobacz <a href=\"/platnosci-i-dostawa/\">płatności i dostawa</a>."],
-    ["Kiedy dostanę bon?", "W ciągu 1 dnia roboczego od zaksięgowania wpłaty wysyłamy bon (list, paczkomat, PDF) albo przygotowujemy go do odbioru w warsztacie."],
     ["Paragon czy faktura?", "Wybierasz w formularzu. Przy fakturze podajesz nazwę firmy, NIP i adres – fakturę wyślemy mailem."],
     ["Chcę kilka bonów – co zrobić?", "Każdy bon zamów osobno (jedno zamówienie = jedna płatność) albo zadzwoń – przygotujemy jedną płatność za kilka bonów."],
-    ["Jak dostanę bon?", "Bon 300 zł odbierasz osobiście w warsztacie. Bony 500 zł i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu InPost – możesz je też odebrać osobiście. Każdy bon możemy na życzenie wysłać mailem jako PDF do samodzielnego wydruku. Dostawa zawsze 0 zł."],
-    ["Czy zdążę przed Mikołajem lub świętami?", "Bon wysyłamy w ciągu 1 dnia roboczego od zaksięgowania płatności. Jeśli ma przyjść pocztą albo do paczkomatu, zamów z kilkudniowym zapasem. Na ostatnią chwilę najpewniej: odbiór w warsztacie albo PDF mailem. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
   ];
-  s.push(prosta({
-    sciezka: "/bon-podarunkowy-rower/", nazwa: "Bon podarunkowy",
-    h1: "Prezent, który naprawdę się przyda: bon na naprawę roweru",
-    wstep: "Bon podarunkowy Warsztatu Komprachcice to naprawa roweru do wykorzystania przez 12 miesięcy – razem z potrzebnymi częściami zamiennymi. Wybierasz jedną z trzech wartości: 300, 500 albo 800 zł.",
-    tytul: "Bon podarunkowy na naprawę roweru – Komprachcice i Opole | Warsztat Komprachcice",
-    opis: "Prezent dla rowerzysty: bon na przegląd i naprawę roweru razem z częściami. 300, 500 lub 800 zł, ważny 12 miesięcy. Warsztat Komprachcice, 10 minut od Opola.",
-    schema: [faqSchema(faqBon), uslugaSchema({ nazwa: "Bon podarunkowy na naprawę roweru", opis: "Bon na naprawę roweru z częściami, 300, 500 lub 800 zł, ważny 12 miesięcy.", sciezka: "/bon-podarunkowy-rower/" })],
-    fotoOg: "sciana-narzedzi",
-    tresc: `
+  const kontaktDrugorzedny = (miejsce, tekst) => `<p class="bon-kontakt"><span>${tekst}</span>
+    <a class="btn btn--maly btn--tel" href="${firma.whatsapp}" data-kontakt="whatsapp" data-miejsce="${miejsce}">${ikony.wa}WhatsApp</a>
+    <a class="btn btn--maly btn--tel" href="tel:${firma.telefonLink}" data-kontakt="telefon" data-miejsce="${miejsce}">${ikony.tel}Zadzwoń</a></p>`;
+  const okruszkiBon = [["/bon-podarunkowy-rower/", "Bon podarunkowy"]];
+  s.push({
+    sciezka: "/bon-podarunkowy-rower/", tytulKrotki: "Bon podarunkowy",
+    html: strona({
+      sciezka: "/bon-podarunkowy-rower/", okruszki: okruszkiBon, foto: "sciana-narzedzi",
+      tytul: "Bon podarunkowy na naprawę roweru – Komprachcice i Opole | Warsztat Komprachcice",
+      opis: "Prezent dla rowerzysty: bon na przegląd i naprawę roweru razem z częściami. 300, 500 lub 800 zł, ważny 12 miesięcy. Zamówienia opłacone do 18:00 wysyłamy tego samego dnia.",
+      schema: [faqSchema(faqBon), uslugaSchema({ nazwa: "Bon podarunkowy na naprawę roweru", opis: "Bon na naprawę roweru z częściami, 300, 500 lub 800 zł, ważny 12 miesięcy.", sciezka: "/bon-podarunkowy-rower/" })],
+      pasek: `<a class="btn btn--wa" href="/bon-podarunkowy-rower/#zamowienie" data-kup-bon="">Kup bon</a>
+  <a class="btn btn--tel btn--ikona" href="${firma.whatsapp}" data-kontakt="whatsapp" data-miejsce="pasek-bon" aria-label="WhatsApp">${ikony.wa}</a>
+  <a class="btn btn--tel btn--ikona" href="tel:${firma.telefonLink}" data-kontakt="telefon" data-miejsce="pasek-bon" aria-label="Zadzwoń ${firma.telefon}">${ikony.tel}</a>`,
+      tresc: `<section class="bon-hero"><div class="wrap">
+  <div>
+    <p class="okruszki"><a href="/">Strona główna</a> / <a href="/bon-podarunkowy-rower/">Bon podarunkowy</a></p>
+    <h1>Bon podarunkowy na naprawę roweru</h1>
+    <p class="bon-pod">Z częściami · ważny 12 miesięcy · dostawa 0 zł</p>
+    <p class="haslo-wysylka"><b>${firma.terminWysylki}</b><span>${firma.hasloPdf}</span></p>
+  </div>
+  <div>
+    <ul class="bon-wybor" data-ukryj-pasek>
+${bony.map((b) => `      <li><a class="bon-karta" href="/bon-podarunkowy-rower/?bon=${b.kwota}#zamowienie" data-kup-bon="${b.kwota}"><span class="bon-kwota">${b.kwota} zł</span><span class="bon-opis">${b.krotko}</span><span class="bon-kup">Kup bon</span></a></li>`).join("\n")}
+    </ul>
+    ${kontaktDrugorzedny("bon-gora", "Pytania?")}
+  </div>
+</div></section>
+<section class="sekcja sekcja--jasna sekcja--zamowienie" id="zamowienie" data-ukryj-pasek><div class="wrap">
+  <h2>Zamów bon</h2>
+  <p class="haslo-krotkie"><b>${firma.terminWysylki}</b> Najszybciej: PDF mailem.</p>
+  ${formularzBonu()}
+</div></section>
 <section class="sekcja"><div class="wrap">
-  <h2>Trzy bony</h2>
+  <h2>Na co wystarczy bon</h2>
   <ul class="metki">
-    <li class="metka"><h3>Bon 300 zł</h3><p>Pełny przegląd roweru razem z drobnymi częściami, np. linkami, klockami, dętką. Dla każdego, kto jeździ rekreacyjnie, do pracy, po zakupy.</p><p class="cena">300 zł</p><p><a class="btn btn--ciemny" href="#zamowienie" data-wybierz-bon="300">Kup bon 300 zł</a></p></li>
-    <li class="metka"><h3>Bon 500 zł</h3><p>Przywrócenie sprawności rowerowi, który wymaga więcej pracy: wymiana zużytego napędu, nowe opony i dętki, większe naprawy. Dla roweru, który dużo jeździ albo dawno nie był w serwisie.</p><p class="cena">500 zł</p><p><a class="btn btn--ciemny" href="#zamowienie" data-wybierz-bon="500">Kup bon 500 zł</a></p></li>
-    <li class="metka"><h3>Bon 800 zł</h3><p>Dla wymagających: dokładna praca przy rowerze wysokiej klasy, droższe części, precyzyjne regulacje. Dla osób, które bardzo dużo jeżdżą.</p><p class="cena">800 zł</p><p><a class="btn btn--ciemny" href="#zamowienie" data-wybierz-bon="800">Kup bon 800 zł</a></p></li>
+${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo}</p><p class="cena">${b.kwota} zł</p><p><a class="btn btn--ciemny" href="/bon-podarunkowy-rower/?bon=${b.kwota}#zamowienie" data-kup-bon="${b.kwota}">Kup bon ${b.kwota} zł</a></p></li>`).join("\n")}
   </ul>
 </div></section>
 <section class="sekcja sekcja--jasna"><div class="wrap dwie">
@@ -163,7 +192,7 @@ export function wszystkie() {
     <ol class="kroki">
       <li>Wybierz bon i wypełnij <a href="#zamowienie">krótki formularz</a>: dla kogo, dostawa, paragon albo faktura.</li>
       <li>Kliknij „Przejdź do płatności” i zapłać w ING Pay: BLIK, przelew, karta, Google Pay, Apple Pay albo płatność odroczona. Podaj ten sam e-mail co w formularzu.</li>
-      <li>Dostajesz mailem potwierdzenie zamówienia. W ciągu 1 dnia roboczego od zaksięgowania wpłaty: bon 300 zł czeka na odbiór w warsztacie, bony 500 i 800 zł wysyłamy gratis listem poleconym priorytetowym albo do paczkomatu. Na życzenie każdy bon w PDF do wydruku. Dostawa zawsze 0 zł.</li>
+      <li>Dostajesz mailem potwierdzenie zamówienia. ${firma.terminWysylki} ${firma.terminPozniej} PDF przychodzi mailem; bony 500 i 800 zł możemy też wysłać gratis listem poleconym priorytetowym albo do paczkomatu; każdy bon odbierzesz też w warsztacie. Dostawa zawsze 0 zł.</li>
     </ol>
     <p class="drobny">Wolisz bez formularza? Bon kupisz też w warsztacie albo przez WhatsApp: ${firma.telefon}.</p>
     ${metodyIngPay()}
@@ -171,13 +200,15 @@ export function wszystkie() {
     <p>Umów naprawę i przywieź rower razem z bonem albo podaj jego numer. Wartość bonu odliczamy od naprawy roweru razem z częściami – w maksymalnie dwóch wizytach.</p>
   </div>
 </div></section>
-<section class="sekcja sekcja--jasna" id="zamowienie"><div class="wrap">
-  <h2>Zamów bon</h2>
-  ${formularzBonu()}
-</div></section>
 <section class="sekcja"><div class="wrap"><h2>Pytania o bony</h2>${faqHtml(faqBon)}</div></section>
-${ctaPas("bon", "Masz pytanie o bon?", "Zadzwoń albo napisz na WhatsApp – pomożemy wybrać wartość i sposób dostawy.")}`,
-  }));
+<section class="cta-pas"><div class="wrap">
+  <h2>Gotowe? Bon wysyłamy tego samego dnia</h2>
+  <p>${firma.terminWysylki} ${firma.hasloPdf}</p>
+  <div class="przyciski"><a class="btn btn--wa" href="/bon-podarunkowy-rower/#zamowienie" data-kup-bon="">Kup bon</a></div>
+  ${kontaktDrugorzedny("bon-dol", "Masz pytanie o bon?")}
+</div></section>`,
+    }),
+  });
 
   s.push(...stronyPowrotu());
 
@@ -325,7 +356,7 @@ ${ctaPas("czesci", "Szukasz konkretnej części?", "Wyślij zdjęcie na WhatsApp
   <ul>
     <li>Imię i numer telefonu – przy przyjęciu roweru do serwisu, zamówieniu części lub transportu.</li>
     <li>Opcjonalnie: adres (przy odbiorze roweru), adres e-mail, dane do faktury, opis roweru i naprawy.</li>
-    <li>Przy zamówieniu bonu przez stronę: Twoje imię i nazwisko, adres e-mail, opcjonalnie telefon; imię osoby obdarowanej (opcjonalnie); adres do wysyłki albo kod paczkomatu; przy fakturze nazwa firmy, NIP i adres; źródło wejścia na stronę (np. reklama na Facebooku); a także informacje o płatności z ING Pay (kwota, data, status – bez danych karty).</li>
+    <li>Przy zamówieniu bonu przez stronę: Twoje imię i nazwisko, adres e-mail, opcjonalnie telefon; imię osoby obdarowanej (opcjonalnie); adres do wysyłki albo kod paczkomatu; przy fakturze nazwa firmy, NIP i adres; źródło wejścia na stronę (np. reklama na Facebooku lub Instagramie – nazwa kampanii i reklamy oraz identyfikator kliknięcia z adresu strony, jeśli był w linku); a także informacje o płatności z ING Pay (kwota, data, status – bez danych karty).</li>
     <li>Treść wiadomości, jeśli piszesz do nas przez WhatsApp, SMS lub e-mail.</li>
   </ul>
   <h2 id="dobrowolnosc">3. Podanie danych jest dobrowolne</h2>

@@ -19,6 +19,8 @@ for (const f of pliki(OUT)) {
     const base = glebokosc ? "../".repeat(glebokosc) : "./";
     const wlasna = relative(OUT, f);
     let s = naWzgledny(readFileSync(f, "utf8")).replace(/href="#/g, `href="${wlasna}#`);
+    s = s.replace(/href="([^"]*\/)\?/g, 'href="$1index.html?'); // linki z ?bon=… (strona bonu)
+    s = s.replace(/ data-endpoint="[^"]*"/, " data-podglad"); // formularz bonu w podglądzie niczego nie zapisuje
     s = s.replace("<head>", `<head>\n<base href="${base}">`);
     s = s.replace(/<link rel="canonical"[^>]*>\n/, "").replace("<head>", '<head>\n<meta name="robots" content="noindex">');
     writeFileSync(f, s);

@@ -295,3 +295,55 @@ strong { font-weight: 700; }
 .formularz .pulapka { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .formularz button[disabled] { opacity: .7; cursor: wait; }
 .metka .btn { position: relative; z-index: 1; }
+
+/* ---------- Strona bonu pod ruch z reklam (telefony): zakup na pierwszym ekranie ---------- */
+.btn--maly { min-height: 2.5rem; padding: .4rem .8rem; font-size: .92rem; gap: .4rem; border-width: 1.5px; }
+.btn--maly svg { width: 1.05rem; height: 1.05rem; }
+.bon-hero { padding: .8rem 0 1.6rem; border-bottom: 1px solid var(--linia); }
+.bon-hero .okruszki { display: none; }
+.bon-hero h1 { font-size: clamp(1.85rem, 6.6vw, 3.6rem); margin-bottom: .3rem; max-width: 18ch; }
+.bon-pod { font-size: .9rem; color: var(--grafit-2); margin: 0 0 .7rem; font-weight: 600; font-stretch: 90%; }
+.haslo-wysylka { background: var(--grafit); color: var(--bez-jasny); border-left: 6px solid var(--limonka); border-radius: var(--r); padding: .6rem .85rem; margin: 0 0 .9rem; max-width: 36rem; }
+.haslo-wysylka b { display: block; color: var(--limonka); font-size: 1.22rem; font-stretch: 80%; line-height: 1.12; }
+.haslo-wysylka span { display: block; font-size: .88rem; line-height: 1.35; margin-top: .15rem; }
+.bon-wybor { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; max-width: 36rem; }
+.bon-wybor li { margin: 0; }
+.bon-karta {
+  position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "kwota kup" "opis opis";
+  align-items: center; column-gap: .75rem; text-decoration: none; color: var(--grafit);
+  background: var(--kraft) url(/img/kraft-640.webp) center/320px;
+  padding: .4rem .6rem .45rem 2.1rem;
+  clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 calc(100% - 1rem), 0 1rem);
+}
+.bon-karta::before { content: ""; position: absolute; left: .62rem; top: 50%; width: .62rem; height: .62rem; margin-top: -.31rem; border-radius: 50%; background: var(--bez); box-shadow: 0 0 0 2px #b9a37c; }
+.bon-kwota { grid-area: kwota; font-size: 1.6rem; font-weight: 800; font-stretch: 75%; line-height: 1.05; }
+.bon-opis { grid-area: opis; font-size: .88rem; line-height: 1.25; }
+.bon-kup { grid-area: kup; background: var(--grafit); color: var(--limonka); font-weight: 700; font-stretch: 90%; border-radius: var(--r); padding: .4rem .85rem; white-space: nowrap; line-height: 1.2; }
+.bon-kup::after { content: " ›"; }
+.bon-karta:hover .bon-kup, .bon-karta:focus-visible .bon-kup { background: #000; }
+.bon-karta:focus-visible { outline: 3px solid var(--limonka); outline-offset: 2px; }
+.bon-kontakt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0 0; font-size: .92rem; color: var(--stal); }
+.bon-kontakt span { margin-right: .15rem; }
+.cta-pas .bon-kontakt { color: #c4bfb6; }
+.cta-pas .bon-kontakt .btn { color: #fff; }
+.haslo-krotkie { border-left: 5px solid var(--limonka); padding-left: .75rem; }
+.sekcja--zamowienie { padding-top: 2.5rem; }
+.formularz .opcja--najszybsza { background: #fff; border: 2px solid var(--limonka-ciemna); border-radius: var(--r); padding: .55rem .7rem; }
+.formularz .opcja--najszybsza .drobny { display: block; margin-top: .15rem; }
+.znacznik { display: inline-block; background: var(--limonka); color: var(--grafit); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: .05rem .4rem; border-radius: 3px; margin-left: .3rem; vertical-align: .1em; }
+.pasek-kontakt--zakup { grid-template-columns: 1fr auto auto; }
+.pasek-kontakt--zakup .btn--ikona { min-width: 3rem; padding: .5rem .7rem; color: #fff; }
+@media (min-width: 52rem) {
+  .bon-hero { padding: 2.5rem 0 3rem; }
+  .bon-hero .okruszki { display: block; }
+  .bon-hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: end; }
+}
+
+/* Okienko zgody (src/js/analityka.js, wspólne dla kilku stron) – na telefonie niższe, żeby nie zasłaniało wyboru bonu.
+   Tylko wygląd; treść i dwa równorzędne przyciski bez zmian. */
+@media (max-width: 40rem) {
+  html body #zgody { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.35; border-radius: 10px; }
+  html body #zgody p { margin-bottom: 8px; }
+  html body #zgody .zgody-przyciski { flex-wrap: nowrap; gap: 8px; }
+  html body #zgody button { flex: 1 1 0; padding: 8px 10px; }
+}

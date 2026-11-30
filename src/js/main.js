@@ -10,13 +10,21 @@
     });
   }
 
-  // Pasek WhatsApp/Zadzwoń na telefonie: chowa się, gdy widać przyciski w pierwszym ekranie
+  // Pasek na dole ekranu telefonu: chowa się, gdy widać przyciski w pierwszym ekranie
+  // (na stronie bonu: wybór bonu albo formularz zamówienia – elementy z data-ukryj-pasek).
   var pasek = document.querySelector(".pasek-kontakt");
-  var pierwsze = document.querySelector(".hero .przyciski, .naglowek-strony .przyciski");
-  if (pasek && pierwsze && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (w) {
-      pasek.classList.toggle("ukryty", w[0].isIntersecting);
-    }).observe(pierwsze);
+  var pierwsze = document.querySelectorAll(".hero .przyciski, .naglowek-strony .przyciski, [data-ukryj-pasek]");
+  if (pasek && pierwsze.length && "IntersectionObserver" in window) {
+    var widoczne = [];
+    var obs = new IntersectionObserver(function (w) {
+      w.forEach(function (x) {
+        var i = widoczne.indexOf(x.target);
+        if (x.isIntersecting && i < 0) widoczne.push(x.target);
+        if (!x.isIntersecting && i > -1) widoczne.splice(i, 1);
+      });
+      pasek.classList.toggle("ukryty", widoczne.length > 0);
+    });
+    pierwsze.forEach(function (el) { obs.observe(el); });
   }
 
   // Liczenie kliknięć WhatsApp, telefonu i e-maila.
@@ -75,9 +83,15 @@
 })();
 
 // Źródło wejścia (UTM, np. z reklamy na Facebooku) zapamiętane na czas wizyty – trafia do zamówienia bonu.
+// „utm”: osobne parametry do osobnych kolumn arkusza; ostatnie wejście z parametrami nadpisuje wcześniejsze.
+// „zrodlo”: jedna linia do starej kolumny „Źródło wejścia”.
+var UTM_POLA = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "fbclid"];
 (function () {
   try {
     var q = new URLSearchParams(location.search);
+    var utm = {}, jest = false;
+    UTM_POLA.forEach(function (k) { var v = q.get(k); if (v) { utm[k] = v.slice(0, 300); jest = true; } });
+    if (jest) sessionStorage.setItem("utm", JSON.stringify(utm));
     if (q.get("utm_source")) {
       sessionStorage.setItem("zrodlo", ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k) || ""; }).join(" / "));
     } else if (!sessionStorage.getItem("zrodlo")) {
@@ -101,13 +115,19 @@
 
   function wartosc(n) { var x = f.querySelector("input[name=" + n + "]:checked"); return x ? x.value : ""; }
 
-  // Bon 300 zł bez wysyłki; pola adresu, paczkomatu i faktury pokazują się tylko, gdy są potrzebne.
+  // UTM i fbclid zapamiętane na czas wizyty → ukryte pola formularza → kolumny arkusza.
+  try {
+    var utm = JSON.parse(sessionStorage.getItem("utm") || "{}");
+    UTM_POLA.forEach(function (k) { var i = f.querySelector("input[name=" + k + "]"); if (i && utm[k]) i.value = utm[k]; });
+  } catch (err) {}
+
+  // Bon 300 zł bez wysyłki (zaznaczony list/paczkomat przechodzi na PDF); pola adresu, paczkomatu i faktury tylko, gdy są potrzebne.
   function odswiez() {
     var bon = wartosc("bon");
     var bezWysylki = bon === "300";
     f.querySelectorAll("[data-wysylka] input").forEach(function (i) {
       i.disabled = bezWysylki;
-      if (bezWysylki && i.checked) i.checked = false;
+      if (bezWysylki && i.checked) { i.checked = false; var pdf = f.querySelector("input[name=dostawa][value=pdf]"); if (pdf) pdf.checked = true; }
       i.closest("label").classList.toggle("wylaczona", bezWysylki);
     });
     var dostawa = wartosc("dostawa");
@@ -124,11 +144,45 @@
   f.addEventListener("change", odswiez);
   odswiez();
 
-  // Przyciski „Kup bon …” przy kartach bonów zaznaczają wartość w formularzu.
-  document.querySelectorAll("[data-wybierz-bon]").forEach(function (a) {
-    a.addEventListener("click", function () {
-      var r = f.querySelector("input[name=bon][value='" + a.getAttribute("data-wybierz-bon") + "']");
-      if (r) { r.checked = true; odswiez(); }
+  // Kwota z adresu: ?bon=300 / 500 / 800 zaznacza bon i przewija do #zamowienie. Inna wartość albo brak – nic nie robimy.
+  // Przyciski „Kup bon” (data-kup-bon) używają tego samego mechanizmu: ustawiają ?bon= w adresie bez przeładowania strony.
+  var BONY = ["300", "500", "800"];
+  var cel = document.getElementById("zamowienie");
+  function ustawBon(k) {
+    if (BONY.indexOf(k) < 0) return false;
+    var r = f.querySelector("input[name=bon][value='" + k + "']");
+    if (!r) return false;
+    r.checked = true; odswiez();
+    return true;
+  }
+  function przewin(plynnie) {
+    if (cel) cel.scrollIntoView(plynnie ? { behavior: "smooth", block: "start" } : true);
+  }
+  function bonZAdresu() {
+    var k = "";
+    try { k = new URLSearchParams(location.search).get("bon") || ""; } catch (err) {}
+    return k;
+  }
+  if (ustawBon(bonZAdresu())) {
+    przewin(false);
+    // Po wczytaniu czcionek i zdjęć układ może się przesunąć – poprawiamy, jeśli użytkownik jeszcze nie przewijał.
+    var y0 = window.pageYOffset;
+    window.addEventListener("load", function () { if (Math.abs(window.pageYOffset - y0) < 4) przewin(false); });
+  }
+  document.querySelectorAll("[data-kup-bon]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var k = a.getAttribute("data-kup-bon");
+      e.preventDefault();
+      if (BONY.indexOf(k) > -1) {
+        try {
+          var q = new URLSearchParams(location.search); q.set("bon", k);
+          history.replaceState(null, "", location.pathname + "?" + q.toString() + "#zamowienie");
+        } catch (err) {}
+        ustawBon(k);
+      }
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "kup_bon", bon: k });
+      przewin(true);
     });
   });
 
@@ -173,6 +227,13 @@
     d.nip = (d.nip || "").replace(/\D/g, "");
     try { d.zrodlo = sessionStorage.getItem("zrodlo") || ""; } catch (err) { d.zrodlo = ""; }
     var link = linki[d.bon];
+
+    // Wersja podglądowa (podglad.mjs): nic nie zapisujemy i nie przechodzimy do płatności.
+    if (f.hasAttribute("data-podglad")) {
+      pokazBlad("PODGLĄD – zamówienie nie zostało zapisane. Na prawdziwej stronie: zapis w arkuszu (bon " + d.bon + " zł, dostawa: " + DOSTAWY[d.dostawa] +
+        ", UTM: " + (UTM_POLA.map(function (k) { return d[k]; }).filter(Boolean).join(" / ") || "brak") + ") i przejście do płatności ING Pay.");
+      return;
+    }
 
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "zamowienie_bonu", kanal: kanal, bon: d.bon });

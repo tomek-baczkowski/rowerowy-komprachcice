@@ -17,6 +17,8 @@ const USTAWIENIA = {
   telefon: '780 640 801',
   strona: 'https://rowerowy.komprachcice.com',
   karta: 'Zamówienia',
+  // Termin wysyłki – to samo brzmienie co na stronie (dane/firma.mjs: terminWysylki, terminPozniej).
+  terminWysylki: 'Zamówienia opłacone do 18:00 wysyłamy tego samego dnia, opłacone po 18:00 – następnego dnia.',
   linkiIng: {
     '300': 'https://paywall.pay.ing.pl/multipayment/1670aa6d-3a97-4009-9c17-e5712dcb4d33',
     '500': 'https://paywall.pay.ing.pl/multipayment/3bdc072c-fe57-4468-86e6-fc9c34a912eb',
@@ -27,7 +29,10 @@ const USTAWIENIA = {
 const KOLUMNY = [
   'Data', 'Nr zamówienia', 'Status', 'Bon (zł)', 'Dla kogo', 'Dostawa', 'Adres wysyłki', 'Paczkomat',
   'Dokument', 'Firma', 'NIP', 'Adres firmy', 'Kupujący', 'E-mail', 'Telefon', 'Zgody', 'Źródło wejścia', 'Uwagi',
+  // Od 30.11.2026: parametry reklamy z adresu strony (osobne kolumny S–W, dopisywane na końcu, żeby nie przesunąć starych).
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid',
 ];
+const POLA_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'];
 
 const DOSTAWY = {
   odbior: 'odbiór osobisty w warsztacie',
@@ -61,7 +66,7 @@ function doPost(e) {
         d.dokument === 'faktura' ? 'faktura' : 'paragon', d.firma, d.nip, d.adresFirmy, d.kupujacy, d.email, d.telefon,
         'Regulamin i polityka prywatności: tak; przetwarzanie danych: tak (' + new Date().toISOString() + ')',
         d.zrodlo, podejrzane ? 'PODEJRZANE: wypełnione pole-pułapka (bot?) – sprawdź przed realizacją' : '',
-      ].map(bezpieczne));
+      ].concat(POLA_UTM.map(function (k) { return d[k]; })).map(bezpieczne));
     } finally {
       lock.releaseLock();
     }
@@ -111,6 +116,11 @@ function karta() {
     sh.getRange('C2:C').setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(['czeka na płatność', 'opłacone', 'wysłane / wydane', 'anulowane'], true).build());
   }
+  // Arkusz założony przed dodaniem nowych kolumn: dopisz brakujące nagłówki na końcu wiersza 1.
+  if (sh.getLastColumn() < KOLUMNY.length) {
+    const od = sh.getLastColumn() + 1;
+    sh.getRange(1, od, 1, KOLUMNY.length - od + 1).setValues([KOLUMNY.slice(od - 1)]).setFontWeight('bold');
+  }
   return sh;
 }
 
@@ -140,9 +150,9 @@ function podsumowanie(d) {
 
 function mailDoKlienta(nr, d) {
   const link = USTAWIENIA.linkiIng[String(d.bon)];
-  const kiedy = d.dostawa === 'odbior'
-    ? 'Bon będzie gotowy do odbioru w warsztacie najpóźniej w ciągu 1 dnia roboczego od zaksięgowania wpłaty – zadzwonimy albo napiszemy.'
-    : 'Bon wyślemy w ciągu 1 dnia roboczego od zaksięgowania wpłaty.';
+  const kiedy = USTAWIENIA.terminWysylki + (d.dostawa === 'odbior'
+    ? ' W tym terminie przygotujemy bon do odbioru w warsztacie (pon.–pt. 9–16, sob. 9–13) – zadzwonimy albo napiszemy.'
+    : d.dostawa === 'pdf' ? ' PDF możesz od razu wydrukować albo przesłać mailem.' : '');
   const tabela = podsumowanie(d).map(function (r) { return '<tr><td style="padding:4px 12px 4px 0;color:#666">' + esc(r[0]) + '</td><td style="padding:4px 0"><b>' + esc(r[1]) + '</b></td></tr>'; }).join('');
   const html =
     '<p>Dzień dobry,</p>' +
@@ -168,6 +178,8 @@ function mailDoWarsztatu(nr, d) {
   const linie = podsumowanie(d).map(function (r) { return r[0] + ': ' + r[1]; });
   linie.push('Kupujący: ' + d.kupujacy + ', ' + d.email + (d.telefon ? ', tel. ' + d.telefon : ''));
   if (d.zrodlo) linie.push('Źródło: ' + d.zrodlo);
+  const utm = POLA_UTM.filter(function (k) { return k !== 'fbclid' && d[k]; }).map(function (k) { return k + '=' + d[k]; });
+  if (utm.length) linie.push('Reklama: ' + utm.join(', '));
   linie.push('', 'Sprawdź wpłatę w panelu ING Pay (ten sam e-mail, kwota ' + d.bon + ' zł) i zmień status w arkuszu:',
     SpreadsheetApp.getActiveSpreadsheet().getUrl());
   MailApp.sendEmail({
@@ -190,6 +202,7 @@ function testZamowienie() {
     bon: '500', obdarowany: 'Test', dostawa: 'paczkomat', paczkomat: 'OPO01M', telefon: '600000000',
     dokument: 'paragon', kupujacy: 'Test Testowy', email: USTAWIENIA.powiadomienia,
     zgodaRegulamin: true, zgodaDane: true, zrodlo: 'test',
+    utm_source: 'facebook', utm_medium: 'paid', utm_campaign: 'test', utm_content: 'test', fbclid: 'test',
   }) } });
   console.log(wynik.getContent());
 }

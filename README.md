@@ -78,6 +78,8 @@ Treść stron wymaganych przez ING (przewodnik ING, listopad 2026) jest w `stron
 Zmieniając regulamin, zachowaj punkty wymagane przez bank: dane spółki z sądem i kapitałem, płatność linkami, metody płatności z ING Pay, koszty dostawy, 14 dni na odstąpienie, koszt zwrotu, reklamacje.
 
 - Metody płatności, dostawa bonów (300 zł – odbiór osobisty; 500 i 800 zł – list polecony priorytetowy lub paczkomat InPost gratis; PDF na życzenie): `dane/firma.mjs`.
-- Formularz zamówienia bonu (`/bon-podarunkowy-rower/#zamowienie`) nie wysyła danych na serwer: składa wiadomość do WhatsApp albo e-maila. Zgody są wymagane i domyślnie niezaznaczone – tak chce ING. Logika w `src/js/main.js`.
+- Strona bonu jest ustawiona pod reklamy na telefonach: wybór bonu na pierwszym ekranie. Link `/bon-podarunkowy-rower/?bon=300` (albo 500, 800) zaznacza kwotę i przewija do formularza – używaj go w reklamach. Parametry `utm_*` i `fbclid` z adresu trafiają do kolumn arkusza zamówień.
+- Termin wysyłki bonu („Zamówienia opłacone do 18:00 wysyłamy tego samego dnia”): `terminWysylki` w `dane/firma.mjs` i `USTAWIENIA.terminWysylki` w `zamowienia/Kod.gs`.
+- Formularz zamówienia bonu (`/bon-podarunkowy-rower/#zamowienie`) zapisuje zamówienie skryptem Google (`zamowienia/`) i przenosi do ING Pay; bez adresu skryptu składa wiadomość do WhatsApp albo e-maila. Zgody są wymagane i domyślnie niezaznaczone – tak chce ING. Logika w `src/js/main.js`.
 - Logo i pasek metod ING Pay: `src/img/ing-pay-kontra.svg` (stopka), `src/img/ing-pay-metody-485.webp` / `-820.webp` (materiały ING, wariant bez płatności odroczonych).
 - Polityka prywatności i cookies mówią, że strona **nie profiluje i nie ma pikseli reklamowych**. Dodanie piksela Meta wymaga zmiany obu stron i okienka zgód.

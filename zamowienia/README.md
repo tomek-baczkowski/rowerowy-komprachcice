@@ -26,6 +26,12 @@ Dopóki adres skryptu nie jest wpisany w `dane/firma.mjs` (`zamowieniaUrl`), for
 6. Wklej ten adres do czatu z Claude (albo sam do `dane/firma.mjs` w polu `zamowieniaUrl`) – po publikacji formularz zacznie zapisywać zamówienia.
 7. Sprawdzenie: otwórz adres `/exec` w przeglądarce – ma się pokazać „Zamówienia bonów – skrypt działa.”. Potem złóż na stronie jedno prawdziwe zamówienie bonu 300 zł z odbiorem osobistym i zapłać BLIK-iem (zwrot zrobisz w panelu ING).
 
+## Kolumny z reklam (od 30.11.2026)
+
+Na końcu karty „Zamówienia” są kolumny **utm_source, utm_medium, utm_campaign, utm_content, fbclid** (S–W). Strona zapamiętuje je z adresu, z którego klient wszedł (np. link z reklamy na Facebooku), na czas wizyty i wysyła razem z zamówieniem. Skrypt sam dopisze nagłówki przy pierwszym zamówieniu po aktualizacji. Kolumna „Źródło wejścia” zostaje jak była.
+
+Termin wysyłki w mailu do klienta: `USTAWIENIA.terminWysylki` w `Kod.gs` – to samo brzmienie co `terminWysylki` w `dane/firma.mjs`.
+
 ## Na co dzień
 
 - Nowe zamówienie = mail „Nowe zamówienie BON-…”. Status w arkuszu: **czeka na płatność → opłacone → wysłane / wydane** (albo **anulowane**).

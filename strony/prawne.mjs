@@ -77,7 +77,7 @@ export function wszystkie() {
     <li><b>Zamówione części</b> – odbiór osobisty w warsztacie: <b>0 zł</b>.</li>
     <li><b>Transport roweru do serwisu</b> – w strefie Skorogoszcz – Opole – Komprachcice bezpłatny przy naprawie powyżej 200 zł, przy tańszej naprawie 25 zł (<a href="/transport-rowerow/">szczegóły</a>).</li>
   </ul>
-  <p><b>Termin realizacji:</b> bon wysyłamy (list, paczkomat, PDF) albo przygotowujemy do odbioru w ciągu ${firma.czasWysylki}. Termin doręczenia listu lub paczki zależy od Poczty Polskiej lub InPost. Do wysyłki do paczkomatu potrzebny jest numer telefonu i kod paczkomatu, do listu – adres. Części nie wysyłamy. Inne koszty dostawy niż wymienione wyżej nie występują. Oferowany asortyment nie podlega ograniczeniom w obrocie.</p>
+  <p><b>Termin realizacji:</b> ${firma.terminWysylki} Dotyczy to wysyłki bonu listem, do paczkomatu i w PDF e-mailem oraz przygotowania bonu do odbioru w warsztacie; o tym, czy zamówienie jest opłacone przed 18:00, decyduje chwila potwierdzenia płatności w ING Pay. Zamówienia opłacone po 18:00 wysyłamy następnego dnia. Bon do odbioru osobistego wydajemy w godzinach otwarcia warsztatu. Termin doręczenia listu lub paczki zależy od Poczty Polskiej lub InPost. Do wysyłki do paczkomatu potrzebny jest numer telefonu i kod paczkomatu, do listu – adres. Części nie wysyłamy. Inne koszty dostawy niż wymienione wyżej nie występują. Oferowany asortyment nie podlega ograniczeniom w obrocie.</p>
 
   <h2>§ 7. Bon podarunkowy</h2>
   <ol>
@@ -142,7 +142,8 @@ export function wszystkie() {
       <li><b>Bon:</b> wypełniasz <a href="/bon-podarunkowy-rower/#zamowienie">formularz zamówienia</a> i klikasz „Przejdź do płatności” – trafiasz prosto do <b>linku do płatności ING Pay</b> na kwotę bonu.</li>
       <li><b>Części i usługi:</b> po zamówieniu telefonicznym, na WhatsApp albo e-mailem wysyłamy Ci link do płatności ING Pay na kwotę zamówienia.</li>
       <li>Płacisz wybraną metodą: ${firma.metodyIngPay}.</li>
-      <li>W ciągu ${firma.czasWysylki} wysyłamy bon albo realizujemy zamówienie i wystawiamy paragon lub fakturę – jak wybierzesz.</li>
+      <li><b>Bon:</b> ${firma.terminWysylki} ${firma.terminPozniej} PDF możesz od razu wydrukować albo przesłać mailem. Paragon lub fakturę – jak wybierzesz – wysyłamy razem z bonem.</li>
+      <li><b>Części i usługi:</b> w ciągu 1 dnia roboczego od zaksięgowania wpłaty realizujemy zamówienie i wystawiamy paragon lub fakturę – jak wybierzesz.</li>
     </ol>
     <p class="drobny">Nie znamy i nie przechowujemy danych Twojej karty ani logowania do banku – płatność obsługuje ING Bank Śląski S.A.</p>
   </div>
