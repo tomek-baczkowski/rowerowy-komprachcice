@@ -9,12 +9,13 @@ import { wszystkie as informacje } from "./strony/informacje.mjs";
 import { wszystkie as poradniki } from "./strony/poradniki.mjs";
 import { wszystkie as lokalne } from "./strony/lokalne.mjs";
 import { wszystkie as naprawy } from "./strony/naprawy.mjs";
+import { wszystkie as prawne } from "./strony/prawne.mjs";
 
 const DIST = "dist";
 rmSync(DIST, { recursive: true, force: true });
 cpSync("src", DIST, { recursive: true });
 
-const strony = [{ sciezka: "/", html: glowna() }, ...uslugi(), ...informacje(), ...poradniki(), ...naprawy(), ...lokalne()];
+const strony = [{ sciezka: "/", html: glowna() }, ...uslugi(), ...informacje(), ...prawne(), ...poradniki(), ...naprawy(), ...lokalne()];
 
 // Dwie strony pod tym samym adresem = błąd (np. wpis Janka o adresie istniejącego poradnika).
 const powtorzone = strony.map((s) => s.sciezka).filter((s, i, xs) => xs.indexOf(s) !== i);
@@ -54,7 +55,7 @@ writeFileSync(join(DIST, "llms.txt"), `# ${firma.marka} – ${firma.podpis}
 Godziny: ${firma.godziny.map((g) => `${g.dni} ${g.zamkniete ? "zamknięte" : `${g.od}–${g.do}`}`).join("; ")}.
 Obszar: Komprachcice, Opole i okolice (Prószków, Dąbrowa, Skorogoszcz). Transport rowerów w pasie Skorogoszcz – Opole – Komprachcice.
 Ceny brutto (z VAT): przegląd roweru 279 zł, konserwacja zimowa 249 zł (listopad–grudzień), przegląd roweru dziecięcego do 20″ 199 zł, wymiana dętki lub opony 40 zł, centrowanie koła 60 zł, wymiana łańcucha 39 zł, przegląd zerowy roweru elektrycznego 150 zł.
-Gwarancja na usługi 30 dni. Płatność: gotówka, karta, BLIK; faktury.
+Gwarancja na usługi 30 dni. Płatność: w warsztacie gotówka, karta, BLIK; online link do płatności ING Pay (BLIK, przelew, karta); faktury. Bon podarunkowy na naprawę roweru 300 / 500 / 800 zł.
 
 ## Strony
 ${doMapy.map((s) => `- [${s.tytulKrotki || s.sciezka}](${firma.domena}${s.sciezka})`).join("\n")}
