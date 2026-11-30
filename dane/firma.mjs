@@ -50,7 +50,7 @@ export const firma = {
     800: "https://paywall.pay.ing.pl/multipayment/941ecc8f-2818-4f57-b033-6afa3563dd3f",
   },
   // Adres skryptu Google zapisującego zamówienia bonów (zamowienia/README.md). Pusty = formularz wysyła zamówienie przez WhatsApp/e-mail.
-  zamowieniaUrl: "",
+  zamowieniaUrl: "https://script.google.com/macros/s/AKfycbwPmFy6uLJ6OgiM_N2CvLyeO1I9U8mHrmWRKI5tqBcBuGJSTp2cIBLZgtTfRc4XW37Kcw/exec",
   czasWysylki: "1 dnia roboczego od zaksięgowania wpłaty", // używane po „w ciągu”
   metodyIngPay: "BLIK, szybki przelew internetowy, karta płatnicza, Google Pay, Apple Pay i płatności odroczone",
   obszar: ["Komprachcice", "Opole", "Prószków", "Dąbrowa", "Skorogoszcz", "Domecko", "Dziekaństwo", "Ochodze", "Osiny", "Polska Nowa Wieś", "Wawelno"],
