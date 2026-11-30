@@ -47,7 +47,7 @@ function formularzBonu() {
     <label>Twoje imię i nazwisko <input type="text" name="kupujacy" autocomplete="name" required></label>
     <label>Twój e-mail <span class="drobny">(wyślemy potwierdzenie; podaj ten sam przy płatności)</span> <input type="email" name="email" autocomplete="email" required></label>
     <label>Telefon <span class="drobny">(opcjonalnie; wymagany przy paczkomacie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
-    <label class="pulapka" aria-hidden="true">Strona www <input type="text" name="firma_www" tabindex="-1" autocomplete="off"></label>
+    <div class="pulapka" aria-hidden="true"><label>Nie wypełniaj tego pola <input type="text" name="pole_kontrolne_x9" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></label></div>
     <label class="zgoda"><input type="checkbox" name="zgodaRegulamin" required><span>Akceptuję <a href="/regulamin/">Regulamin</a> i <a href="/prywatnosc/">Politykę prywatności</a>. <span class="drobny">(wymagane)</span></span></label>
     <label class="zgoda"><input type="checkbox" name="zgodaDane" required><span>Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia. <span class="drobny">(wymagane)</span></span></label>
     <p class="formularz-blad" role="alert" hidden></p>

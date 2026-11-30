@@ -43,7 +43,9 @@ function doPost(e) {
   }
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (d.firma_www) return odpowiedz({ ok: true, nr: 'BON-TEST' }); // pułapka na boty (ukryte pole)
+    // Ukryte pole-pułapka: zwykły klient go nie widzi. Zamówienia nie odrzucamy (autouzupełnianie przeglądarki
+    // mogłoby je wypełnić), tylko oznaczamy w kolumnie „Uwagi” i nie wysyłamy maila do „klienta”.
+    const podejrzane = Boolean(d.pole_kontrolne_x9 || d.firma_www);
     const blad = sprawdz(d);
     if (blad) return odpowiedz({ ok: false, blad: blad });
     if (zaCzesto(d.email)) return odpowiedz({ ok: false, blad: 'Za dużo zamówień z tego adresu w krótkim czasie. Zadzwoń: ' + USTAWIENIA.telefon });
@@ -58,13 +60,13 @@ function doPost(e) {
         new Date(), nr, 'czeka na płatność', Number(d.bon), d.obdarowany, DOSTAWY[d.dostawa], d.adres, d.paczkomat,
         d.dokument === 'faktura' ? 'faktura' : 'paragon', d.firma, d.nip, d.adresFirmy, d.kupujacy, d.email, d.telefon,
         'Regulamin i polityka prywatności: tak; przetwarzanie danych: tak (' + new Date().toISOString() + ')',
-        d.zrodlo, '',
+        d.zrodlo, podejrzane ? 'PODEJRZANE: wypełnione pole-pułapka (bot?) – sprawdź przed realizacją' : '',
       ].map(bezpieczne));
     } finally {
       lock.releaseLock();
     }
 
-    try { mailDoKlienta(nr, d); } catch (err) { console.error('Mail do klienta: ' + err); }
+    if (!podejrzane) try { mailDoKlienta(nr, d); } catch (err) { console.error('Mail do klienta: ' + err); }
     try { mailDoWarsztatu(nr, d); } catch (err) { console.error('Mail do warsztatu: ' + err); }
     return odpowiedz({ ok: true, nr: nr });
   } catch (err) {
