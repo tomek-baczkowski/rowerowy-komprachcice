@@ -1,5 +1,5 @@
 import { firma } from "../dane/firma.mjs";
-import { strona, naglowekStrony, ctaPas, faqHtml, faqSchema, foto, przyciski, btnWa, uslugaSchema } from "../lib/layout.mjs";
+import { strona, naglowekStrony, ctaPas, faqHtml, faqSchema, foto, przyciski, btnWa, uslugaSchema, ikony } from "../lib/layout.mjs";
 
 function prosta({ sciezka, nazwa, h1, wstep, tytul, opis, tresc, schema = [], fotoOg, bezPrzyciskow = false }) {
   const okruszki = [[sciezka, nazwa]];
@@ -16,8 +16,10 @@ export function wszystkie() {
     ["Jak długo ważny jest bon?", "12 miesięcy od daty zakupu. Data ważności jest na bonie."],
     ["Czy bon obejmuje części?", "Tak – części zamienne potrzebne do naprawy są w ramach bonu."],
     ["Czy mogę kupić za bon same akcesoria bez naprawy?", "Nie, bon jest na naprawę roweru. Części wchodzą w skład naprawy."],
-    ["Czy można wymienić bon na gotówkę?", "Nie. Bon nie wydaje też reszty."],
-    ["Czy zdążę przed Mikołajem lub świętami?", "Bony wysyłamy mailem jako PDF zaraz po zaksięgowaniu płatności. Jeśli zamówisz co najmniej 2 dni przed wydarzeniem, zdążysz. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
+    ["Czy bon trzeba wykorzystać za jednym razem?", "Nie. Bon można wykorzystać w maksymalnie dwóch wizytach – wykorzystaną kwotę zapisujemy na bonie."],
+    ["Czy można wymienić bon na gotówkę?", "Nie. Niewykorzystanej reszty nie wypłacamy."],
+    ["Jak zapłacić za bon?", "Po zamówieniu wysyłamy Ci link do płatności ING Pay (e-mailem, SMS-em albo na WhatsApp). Płacisz BLIK-iem, szybkim przelewem, kartą, Google Pay albo Apple Pay. W warsztacie zapłacisz gotówką, kartą albo BLIK-iem. Zobacz <a href=\"/platnosci-i-dostawa/\">płatności i dostawa</a>."],
+    ["Czy zdążę przed Mikołajem lub świętami?", "Bony wysyłamy mailem jako PDF zaraz po zaksięgowaniu płatności – wysyłka PDF jest bezpłatna. Jeśli zamówisz co najmniej 2 dni przed wydarzeniem, zdążysz. Masz wątpliwości? Zadzwoń, załatwimy to najszybciej, jak się da."],
   ];
   s.push(prosta({
     sciezka: "/bon-podarunkowy-rower/", nazwa: "Bon podarunkowy",
@@ -49,14 +51,43 @@ export function wszystkie() {
   <div>
     <h2>Jak kupić bon</h2>
     <ol class="kroki">
-      <li>Napisz na WhatsApp, zadzwoń albo wyślij e-mail: ${firma.telefon}, <a href="mailto:${firma.email}?subject=Zam%C3%B3wienie%20bonu" data-kontakt="email" data-miejsce="bon">${firma.email}</a>.</li>
-      <li>Wybierz bon: 300, 500 albo 800 zł.</li>
-      <li>Odbierz wydrukowany bon w warsztacie albo dostań PDF mailem po przelewie.</li>
+      <li>Wypełnij <a href="#zamowienie">formularz zamówienia</a> albo napisz na WhatsApp, zadzwoń lub wyślij e-mail: ${firma.telefon}, <a href="mailto:${firma.email}?subject=Zam%C3%B3wienie%20bonu" data-kontakt="email" data-miejsce="bon">${firma.email}</a>.</li>
+      <li>Potwierdzamy zamówienie i wysyłamy Ci <b>link do płatności ING Pay</b> – płacisz BLIK-iem, przelewem, kartą, Google Pay albo Apple Pay.</li>
+      <li>Po zaksięgowaniu płatności dostajesz bon w PDF mailem (0 zł) albo odbierasz wydrukowany w warsztacie (0 zł). Możesz też kupić bon na miejscu.</li>
     </ol>
-    <div class="przyciski">${btnWa("bon", "Zamów bon na WhatsApp")}</div>
     <h2 style="margin-top:2.5rem">Jak wykorzystać</h2>
-    <p>Umów naprawę i przywieź rower razem z bonem albo podaj jego numer. Wartość bonu odliczamy od naprawy roweru razem z częściami.</p>
+    <p>Umów naprawę i przywieź rower razem z bonem albo podaj jego numer. Wartość bonu odliczamy od naprawy roweru razem z częściami – w maksymalnie dwóch wizytach.</p>
   </div>
+</div></section>
+<section class="sekcja sekcja--jasna" id="zamowienie"><div class="wrap">
+  <h2>Zamów bon</h2>
+  <p>Wypełnij formularz i wybierz, jak go wysłać. Odpowiemy z potwierdzeniem i linkiem do płatności ING Pay.</p>
+  <form class="formularz" data-zamowienie novalidate>
+    <fieldset>
+      <legend>Wartość bonu</legend>
+      <label class="opcja"><input type="radio" name="bon" value="300 zł" required> Bon 300 zł</label>
+      <label class="opcja"><input type="radio" name="bon" value="500 zł"> Bon 500 zł</label>
+      <label class="opcja"><input type="radio" name="bon" value="800 zł"> Bon 800 zł</label>
+    </fieldset>
+    <label>Liczba bonów <input type="number" name="ile" min="1" max="20" value="1" required></label>
+    <fieldset>
+      <legend>Odbiór bonu</legend>
+      <label class="opcja"><input type="radio" name="odbior" value="PDF e-mailem (0 zł)" required> PDF e-mailem – 0 zł</label>
+      <label class="opcja"><input type="radio" name="odbior" value="wydrukowany, odbiór w warsztacie (0 zł)"> Wydrukowany, odbiór w warsztacie – 0 zł</label>
+    </fieldset>
+    <label>Imię i nazwisko <input type="text" name="nazwisko" autocomplete="name" required></label>
+    <label>E-mail <input type="email" name="email" autocomplete="email" required></label>
+    <label>Telefon <span class="drobny">(opcjonalnie)</span> <input type="tel" name="telefon" autocomplete="tel"></label>
+    <label>Dane do faktury <span class="drobny">(opcjonalnie: nazwa firmy, NIP)</span> <input type="text" name="faktura"></label>
+    <label class="zgoda"><input type="checkbox" name="regulamin" required><span>Akceptuję <a href="/regulamin/">Regulamin</a> i <a href="/prywatnosc/">Politykę prywatności</a>. <span class="drobny">(wymagane)</span></span></label>
+    <label class="zgoda"><input type="checkbox" name="dane" required><span>Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia. <span class="drobny">(wymagane)</span></span></label>
+    <p class="formularz-blad" role="alert" hidden></p>
+    <div class="przyciski">
+      <button class="btn btn--wa" type="submit" value="whatsapp">${ikony.wa}Wyślij zamówienie na WhatsApp</button>
+      <button class="btn btn--tel" type="submit" value="email">Wyślij zamówienie e-mailem</button>
+    </div>
+    <p class="drobny">Formularz nie zapisuje danych na stronie – po kliknięciu otworzy się WhatsApp albo Twoja poczta z gotową wiadomością do wysłania. Podanie danych jest dobrowolne, ale bez nich nie zrealizujemy zamówienia.</p>
+  </form>
 </div></section>
 <section class="sekcja"><div class="wrap"><h2>Pytania o bony</h2>${faqHtml(faqBon)}</div></section>
 ${ctaPas("bon", "Zamów bon na prezent", "Napisz, jaką wartość wybierasz i czy bon ma być wydrukowany, czy w PDF.")}`,
@@ -178,7 +209,7 @@ ${ctaPas("czesci", "Szukasz konkretnej części?", "Wyślij zdjęcie na WhatsApp
     ["Czy naprawiacie rowery elektryczne?", "Tak, wszystkie marki, także mniej znanych producentów. Elektronikę diagnozujemy na miejscu. Zobacz <a href=\"/naprawa-roweru-elektrycznego/\">rowery elektryczne</a>."],
     ["Czy odbieracie rowery z domu?", "Tak, w pasie Skorogoszcz – Opole – Komprachcice. Przy naprawie powyżej 200 zł transport jest gratis, przy tańszej kosztuje 25 zł. Zobacz <a href=\"/transport-rowerow/\">transport rowerów</a>."],
     ["Jak szybko odpisujecie na WhatsApp?", "Zwykle od razu – odpisuje Szymon. Jeśli chwilę to trwa, to znaczy, że akurat naprawia rower; odpisze w przerwie."],
-    ["Jak mogę zapłacić?", "Gotówką, kartą albo BLIKIEM. Wystawiamy faktury."],
+    ["Jak mogę zapłacić?", "W warsztacie gotówką, kartą albo BLIK-iem. Online – linkiem do płatności ING Pay, który wysyłamy po zamówieniu (BLIK, szybki przelew, karta, Google Pay, Apple Pay). Wystawiamy faktury. Zobacz <a href=\"/platnosci-i-dostawa/\">płatności i dostawa</a>."],
     ["Gdzie zaparkuję?", "Obok warsztatu jest duży darmowy parking."],
   ];
   s.push(prosta({
@@ -201,35 +232,44 @@ ${ctaPas("czesci", "Szukasz konkretnej części?", "Wyślij zdjęcie na WhatsApp
     tresc: `
 <section class="sekcja"><div class="wrap tresc">
   <h2>1. Kto jest administratorem danych</h2>
-  <p>Administratorem Twoich danych jest ${firma.spolka.nazwa}, ${firma.spolka.adres}, KRS ${firma.spolka.krs}, NIP ${firma.spolka.nip} („Warsztat Komprachcice”). Kontakt w sprawie danych: <a href="mailto:${firma.email}">${firma.email}</a>, tel. ${firma.telefon}.</p>
+  <p>Administratorem Twoich danych jest ${firma.spolka.nazwa}, ${firma.spolka.adres}, KRS ${firma.spolka.krs}, NIP ${firma.spolka.nip}, REGON ${firma.spolka.regon} („Warsztat Komprachcice”). Kontakt w sprawie danych: <a href="mailto:${firma.email}">${firma.email}</a>, tel. ${firma.telefon}.</p>
   <h2>2. Jakie dane zbieramy</h2>
   <ul>
     <li>Imię i numer telefonu – przy przyjęciu roweru do serwisu, zamówieniu części lub transportu.</li>
     <li>Opcjonalnie: adres (przy odbiorze roweru), adres e-mail, dane do faktury, opis roweru i naprawy.</li>
+    <li>Przy zamówieniu bonu lub płatności online: imię i nazwisko, adres e-mail, opcjonalnie telefon i dane do faktury, a także informacje o płatności (kwota, data, status – bez danych karty).</li>
     <li>Treść wiadomości, jeśli piszesz do nas przez WhatsApp, SMS lub e-mail.</li>
   </ul>
-  <h2>3. Po co i na jakiej podstawie</h2>
+  <h2 id="dobrowolnosc">3. Podanie danych jest dobrowolne</h2>
+  <p>Wszystkie dane podajesz nam dobrowolnie. Bez imienia i numeru telefonu lub adresu e-mail nie przyjmiemy jednak zlecenia ani zamówienia, a bez danych do faktury nie wystawimy faktury. Przeglądanie strony nie wymaga podawania żadnych danych.</p>
+  <h2>4. Po co i na jakiej podstawie</h2>
   <ul>
+    <li>Realizacja zamówienia bonu, części lub usługi i obsługa płatności przez link do płatności ING Pay (art. 6 ust. 1 lit. b RODO – umowa).</li>
     <li>Realizacja zlecenia serwisowego, naprawy, zamówienia części, transportu: kontakt telefoniczny i SMS w sprawie wyceny, terminu, gotowości roweru (art. 6 ust. 1 lit. b RODO – umowa).</li>
     <li>Wystawianie paragonów i faktur, przechowywanie dokumentów księgowych (art. 6 ust. 1 lit. c RODO – obowiązek prawny).</li>
     <li>Obsługa reklamacji i gwarancji, dochodzenie roszczeń (art. 6 ust. 1 lit. f RODO – prawnie uzasadniony interes).</li>
     <li>Przypomnienie SMS raz w roku o przeglądzie roweru – tylko jeśli wyraziłeś na to zgodę (art. 6 ust. 1 lit. a RODO oraz przepisy o komunikacji elektronicznej). Zgodę możesz wycofać w każdej chwili.</li>
   </ul>
-  <h2>4. Jak długo przechowujemy dane</h2>
+  <h2>5. Jak długo przechowujemy dane</h2>
   <ul>
     <li>Dane kontaktowe w naszej bazie klientów: do 2 lat od ostatniego kontaktu z nami, potem je usuwamy.</li>
     <li>Możesz poprosić o usunięcie z bazy w każdej chwili.</li>
+    <li>Dane z zamówień i płatności: przez okres trwania umowy, a potem przez czas zgodny z przepisami, z uwzględnieniem przedawnienia roszczeń oraz zobowiązań podatkowych.</li>
+    <li>Dane przetwarzane na podstawie zgody: do czasu jej cofnięcia.</li>
     <li>Dokumenty księgowe (paragony, faktury): przez okres wymagany przepisami podatkowymi.</li>
   </ul>
-  <h2>5. Komu przekazujemy dane</h2>
-  <p>Tylko tym, którzy pomagają nam prowadzić serwis: biuro księgowe oraz dostawcy narzędzi – baza klientów (Notion), system sprzedaży i magazynu (Base), poczta e-mail, WhatsApp, operator SMS, hosting strony. Nie sprzedajemy danych.</p>
-  <h2>6. Twoje prawa</h2>
-  <p>Masz prawo do dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, sprzeciwu, przeniesienia danych i wycofania zgody. Możesz złożyć skargę do Prezesa UODO (ul. Stawki 2, 00-193 Warszawa).</p>
-  <h2 id="wypis">7. Jak wypisać się z przypomnień</h2>
+  <h2>6. Komu przekazujemy dane</h2>
+  <p>Tylko tym, którzy pomagają nam prowadzić serwis: biuro księgowe oraz dostawcy narzędzi – baza klientów (Notion), system sprzedaży i magazynu (Base), poczta e-mail, WhatsApp, operator SMS, hosting strony. Przy płatności online dane potrzebne do płatności (adres e-mail, kwota, numer zamówienia) otrzymuje ING Bank Śląski S.A. z siedzibą w Katowicach, który obsługuje system płatności ING Pay. Nie sprzedajemy danych.</p>
+  <h2>7. Twoje prawa</h2>
+  <p>W każdej chwili masz prawo wglądu do swoich danych i ich zmiany (sprostowania), a także żądania niezwłocznego ich usunięcia („prawo do zapomnienia”), ograniczenia przetwarzania, sprzeciwu, przeniesienia danych i wycofania zgody. Żądania dotyczące danych osobowych możesz zgłaszać mailowo na adres administratora: <a href="mailto:${firma.email}">${firma.email}</a>.</p>
+  <p>Masz prawo wniesienia skargi do organu nadzorczego zajmującego się ochroną danych osobowych, którym jest Prezes Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>
+  <h2 id="profilowanie">8. Profilowanie</h2>
+  <p><b>Strona internetowa nie korzysta z profilowania.</b> Nie oceniamy Cię automatycznie, nie dopasowujemy do Ciebie treści ani reklam i nie podejmujemy wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu (art. 22 RODO). Statystyki Google Analytics (po Twojej zgodzie) oglądamy wyłącznie w formie zbiorczej – np. ile osób weszło na cennik – a sygnały Google i personalizacja reklam są wyłączone. Efekt: Twoje dane nie wpływają na to, co widzisz na stronie ani w reklamach.</p>
+  <h2 id="wypis">9. Jak wypisać się z przypomnień</h2>
   <p>Odpisz „STOP” na SMS z przypomnieniem albo napisz na <a href="mailto:${firma.email}?subject=Wypis%20z%20przypomnie%C5%84">${firma.email}</a> i podaj numer telefonu. Usuniemy go z listy przypomnień.</p>
-  <h2>8. Strona internetowa</h2>
-  <p>Strona nie wymaga podawania danych. Mapa Google na stronie kontaktu wczytuje się dopiero po kliknięciu – wtedy obowiązuje polityka prywatności Google. Kliknięcie WhatsApp otwiera aplikację firmy Meta – obowiązuje wtedy także polityka prywatności WhatsApp.</p>
-  <p><b>Statystyki odwiedzin (Google Analytics).</b> Jeśli wyrazisz zgodę w okienku na dole strony, liczymy odwiedziny narzędziem Google Analytics 4 (Google Ireland Limited). Zapisuje ono na Twoim urządzeniu pliki cookie (<code>_ga</code>, <code>_ga_*</code>) i przekazuje Google m.in. odwiedzane podstrony, źródło wejścia (np. wyszukiwarka, Facebook), przybliżoną lokalizację (miasto, kraj), rodzaj urządzenia i przeglądarki oraz kliknięcia w e-mail, telefon i WhatsApp. Nie łączymy tych danych z imieniem ani nazwiskiem i nie używamy ich do reklam: sygnały Google i personalizacja reklam są wyłączone. Podstawa prawna: Twoja zgoda (art. 6 ust. 1 lit. a RODO i art. 399 Prawa komunikacji elektronicznej). Dane w Google Analytics przechowujemy 14 miesięcy. Google może przetwarzać je także w USA, na podstawie programu EU-US Data Privacy Framework. Twój wybór zapamiętujemy w pamięci przeglądarki. Bez zgody strona nie zapisuje plików cookie i nie łączy się z Google Analytics. Zgodę możesz w każdej chwili zmienić lub wycofać: <a href="#" data-zgody>ustawienia statystyk</a>.</p>
+  <h2>10. Strona internetowa</h2>
+  <p>Strona nie wymaga podawania danych. Jeśli wypełnisz formularz zamówienia bonu, dane nie są zapisywane na stronie – formularz tylko przygotowuje wiadomość, którą sam wysyłasz przez WhatsApp lub e-mail. Mapa Google na stronie kontaktu wczytuje się dopiero po kliknięciu – wtedy obowiązuje polityka prywatności Google. Kliknięcie WhatsApp otwiera aplikację firmy Meta – obowiązuje wtedy także polityka prywatności WhatsApp.</p>
+  <p><b>Statystyki odwiedzin (Google Analytics).</b> Jeśli wyrazisz zgodę w okienku na dole strony, liczymy odwiedziny narzędziem Google Analytics 4 (Google Ireland Limited). Zapisuje ono na Twoim urządzeniu pliki cookie (<code>_ga</code>, <code>_ga_*</code>) i przekazuje Google m.in. odwiedzane podstrony, źródło wejścia (np. wyszukiwarka, Facebook), przybliżoną lokalizację (miasto, kraj), rodzaj urządzenia i przeglądarki oraz kliknięcia w e-mail, telefon i WhatsApp. Nie łączymy tych danych z imieniem ani nazwiskiem i nie używamy ich do reklam: sygnały Google i personalizacja reklam są wyłączone. Podstawa prawna: Twoja zgoda (art. 6 ust. 1 lit. a RODO i art. 399 Prawa komunikacji elektronicznej). Dane w Google Analytics przechowujemy 14 miesięcy. Google może przetwarzać je także w USA, na podstawie programu EU-US Data Privacy Framework. Twój wybór zapamiętujemy w pamięci przeglądarki. Bez zgody strona nie zapisuje plików cookie i nie łączy się z Google Analytics. Zgodę możesz w każdej chwili zmienić lub wycofać: <a href="#" data-zgody>ustawienia statystyk</a>. Szczegóły plików cookies: <a href="/polityka-cookies/">Polityka cookies</a>.</p>
 </div></section>`,
   }));
 

@@ -73,3 +73,52 @@
     }
   }
 })();
+
+// Formularz zamówienia bonu: bez wysyłki na serwer – składa wiadomość do WhatsApp albo e-maila.
+// Pola zgód są domyślnie niezaznaczone i wymagane.
+(function () {
+  var f = document.querySelector("form[data-zamowienie]");
+  if (!f) return;
+  var blad = f.querySelector(".formularz-blad");
+  var kanal = "whatsapp";
+  f.querySelectorAll("button[type=submit]").forEach(function (b) {
+    b.addEventListener("click", function () { kanal = b.value; });
+  });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!f.checkValidity()) {
+      var pierwszy = f.querySelector("input:invalid");
+      var nazwa = pierwszy && pierwszy.name;
+      var komunikat = {
+        bon: "Wybierz wartość bonu.", odbior: "Wybierz sposób odbioru bonu.", ile: "Podaj liczbę bonów (1–20).",
+        nazwisko: "Podaj imię i nazwisko.", email: "Podaj poprawny adres e-mail.",
+        regulamin: "Zaznacz akceptację Regulaminu i Polityki prywatności.", dane: "Zaznacz zgodę na przetwarzanie danych w celu realizacji zamówienia."
+      }[nazwa] || "Uzupełnij wymagane pola.";
+      blad.textContent = komunikat; blad.hidden = false;
+      if (pierwszy) pierwszy.focus();
+      return;
+    }
+    blad.hidden = true;
+    var d = new FormData(f);
+    var linie = [
+      "Zamówienie bonu podarunkowego",
+      "Bon: " + d.get("bon") + " × " + d.get("ile"),
+      "Odbiór: " + d.get("odbior"),
+      "Imię i nazwisko: " + d.get("nazwisko"),
+      "E-mail: " + d.get("email")
+    ];
+    if (d.get("telefon")) linie.push("Telefon: " + d.get("telefon"));
+    if (d.get("faktura")) linie.push("Faktura: " + d.get("faktura"));
+    linie.push("Akceptuję Regulamin i Politykę prywatności oraz zgadzam się na przetwarzanie danych w celu realizacji zamówienia.");
+    linie.push("Proszę o link do płatności ING Pay.");
+    var tekst = linie.join("\n");
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: "zamowienie_bonu", kanal: kanal, bon: d.get("bon") });
+    if (typeof window.gtag === "function") window.gtag("event", "zamowienie_bonu", { kanal: kanal, bon: d.get("bon") });
+    if (kanal === "email") {
+      location.href = "mailto:warsztatkomprachcice@gmail.com?subject=" + encodeURIComponent("Zamówienie bonu " + d.get("bon")) + "&body=" + encodeURIComponent(tekst);
+    } else {
+      window.open("https://wa.me/48780640801?text=" + encodeURIComponent(tekst), "_blank", "noopener");
+    }
+  });
+})();

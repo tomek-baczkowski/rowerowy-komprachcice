@@ -31,6 +31,12 @@ export const firma = {
     krs: "0001234168",
     nip: "9910565927",
     regon: "544467863",
+    kapital: "5 000 zł",
+    rejestr: "Krajowy Rejestr Sądowy prowadzony przez Sąd Rejonowy w Opolu, VIII Wydział Gospodarczy Krajowego Rejestru Sądowego",
   },
+  // Płatności (bramka ING Pay – linki do płatności, od grudnia 2026)
+  platnosciNaMiejscu: "gotówka, karta płatnicza, BLIK",
+  platnosciOnline: "Klient może zapłacić za zamówione towary poprzez zewnętrzny system płatności ING Pay, obsługiwany przez ING Bank Śląski S.A. z siedzibą w Katowicach.",
+  metodyIngPay: "BLIK, szybki przelew internetowy, karta płatnicza, Google Pay i Apple Pay",
   obszar: ["Komprachcice", "Opole", "Prószków", "Dąbrowa", "Skorogoszcz", "Domecko", "Dziekaństwo", "Ochodze", "Osiny", "Polska Nowa Wieś", "Wawelno"],
 };
