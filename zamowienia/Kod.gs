@@ -262,9 +262,9 @@ function podsumowanieSciezki() {
     const r = i + 2;
     wiersze.push([
       k,
-      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B' + s + z + 'C2:C=A' + r + '))' + s + '0)',
+      '=IFERROR(ROWS(UNIQUE(FILTER(' + z + 'B2:B' + s + z + 'C2:C=A' + r + ')))' + s + '0)',
       '=IF($B$2=0' + s + '""' + s + 'B' + r + '/$B$2)',
-      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B' + s + z + 'C2:C=A' + r + s + z + 'F2:F="facebook / paid_social"))' + s + '0)',
+      '=IFERROR(ROWS(UNIQUE(FILTER(' + z + 'B2:B' + s + z + 'C2:C=A' + r + s + z + 'F2:F="facebook / paid_social")))' + s + '0)',
       '=IF($D$2=0' + s + '""' + s + 'D' + r + '/$D$2)',
     ]);
   });
