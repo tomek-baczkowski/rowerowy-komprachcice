@@ -219,9 +219,18 @@ function zapiszKrok(d) {
   if (ile >= 80) return odpowiedz({ ok: false });
   c.put('s_' + wizyta, String(ile + 1), 21600);
 
-  kartaSciezki().appendRow([
+  const wiersz = [
     new Date(), wizyta, krok, d.szczegol, Number(d.sekunda) || 0, d.zrodlo, d.kampania, d.urzadzenie, d.przegladarka,
-  ].map(function (v) { return bezpieczne(typeof v === 'string' ? v.slice(0, 150) : v); }));
+  ].map(function (v) { return bezpieczne(typeof v === 'string' ? v.slice(0, 150) : v); });
+  // Kroki z jednej wizyty przychodzą czasem w tej samej chwili – zapis po kolei, żeby się nie nadpisały.
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return odpowiedz({ ok: false });
+  try {
+    kartaSciezki().appendRow(wiersz);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
   return odpowiedz({ ok: true });
 }
 
