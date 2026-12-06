@@ -32,6 +32,16 @@ Na końcu karty „Zamówienia” są kolumny **utm_source, utm_medium, utm_camp
 
 Termin wysyłki w mailu do klienta: `USTAWIENIA.terminWysylki` w `Kod.gs` – to samo brzmienie co `terminWysylki` w `dane/firma.mjs`.
 
+## Licznik ścieżki bonu (od 06.12.2026)
+
+Strona bonu (`src/js/sciezka.js`) wysyła do tego samego skryptu anonimowe kroki każdej wizyty, a skrypt zapisuje je na karcie **Ścieżka bonu** (jeden wiersz = jeden krok). Karta **Ścieżka – podsumowanie** liczy, ile różnych wizyt doszło do każdego kroku: wszystkie i tylko z reklamy na Facebooku (`utm_source=facebook`, `utm_medium=paid_social`). Obie karty skrypt zakłada sam przy pierwszym kroku.
+
+- Kroki: wejście → 10 / 30 / 60 s na stronie → okienko zgody → formularz na ekranie → kliknięcie „Kup bon” → wybór kwoty → start formularza → kliknięcie „Przejdź do płatności”. Do tego: każde pole formularza, w które ktoś kliknął (nazwa pola, nigdy treść), komunikaty błędów, kontakt (WhatsApp/telefon) i wyjście (czas, przewinięcie w %, ostatnie pole).
+- Bez cookies i bez zapisu w przeglądarce, więc działa bez zgody na statystyki i widzi 100% wizyt (GA4 widzi tylko tych, którzy klikną „Zgadzam się”). Opis w polityce cookies.
+- „Wyjście” zapisuje się, gdy strona znika z ekranu (zamknięcie, przejście dalej albo przełączenie aplikacji) – liczy się pierwsze takie zdarzenie.
+- Kroki z podglądu (`podglad.mjs`) się nie zapisują. Twoje własne wejścia się zapisują – testy rób z dopiskiem `?utm_source=test` w adresie.
+- Test z edytora: funkcja **testSciezka** (dodaje karty i wiersz „test0001” – usuń go).
+
 ## Na co dzień
 
 - Nowe zamówienie = mail „Nowe zamówienie BON-…”. Status w arkuszu: **czeka na płatność → opłacone → wysłane / wydane** (albo **anulowane**).

@@ -48,6 +48,8 @@ function doPost(e) {
   }
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    // Anonimowy licznik ścieżki ze strony bonu (src/js/sciezka.js) – osobna karta, bez maili.
+    if (d.typ === 'sciezka') return zapiszKrok(d);
     // Ukryte pole-pułapka: zwykły klient go nie widzi. Zamówienia nie odrzucamy (autouzupełnianie przeglądarki
     // mogłoby je wypełnić), tylko oznaczamy w kolumnie „Uwagi” i nie wysyłamy maila do „klienta”.
     const podejrzane = Boolean(d.pole_kontrolne_x9 || d.firma_www);
@@ -191,6 +193,85 @@ function mailDoWarsztatu(nr, d) {
 
 function odpowiedz(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- Licznik ścieżki bonu (od 06.12.2026) ----------
+// Strona bonu wysyła anonimowe kroki wizyty: losowy numer wizyty (żyje tylko w otwartej karcie), nazwa kroku,
+// sekunda wizyty, źródło z linku (utm), rodzaj urządzenia. Bez treści pól, bez IP, bez cookies.
+const KARTA_SCIEZKI = 'Ścieżka bonu';
+const KARTA_PODSUMOWANIA = 'Ścieżka – podsumowanie';
+const KOLUMNY_SCIEZKI = ['Data', 'Wizyta', 'Krok', 'Szczegóły', 'Sekunda wizyty', 'Źródło', 'Kampania', 'Urządzenie', 'Przeglądarka'];
+// Kolejność kroków w podsumowaniu (tyle samo nazw co w src/js/sciezka.js).
+const KROKI = [
+  'wejście', '10 s na stronie', '30 s na stronie', '60 s na stronie', 'okienko zgody', 'formularz na ekranie',
+  'kliknięcie „Kup bon”', 'wybór kwoty bonu', 'start formularza', 'kliknięcie „Przejdź do płatności”',
+];
+const KROKI_INNE = ['zmiana: dostawa', 'zmiana: dokument', 'pole formularza', 'błąd formularza', 'kontakt', 'wyjście'];
+
+function zapiszKrok(d) {
+  const krok = String(d.krok || '');
+  if (KROKI.indexOf(krok) < 0 && KROKI_INNE.indexOf(krok) < 0) return odpowiedz({ ok: false });
+  const wizyta = String(d.wizyta || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
+  if (!wizyta) return odpowiedz({ ok: false });
+  // Bezpiecznik: najwyżej 80 kroków na wizytę.
+  const c = CacheService.getScriptCache();
+  const ile = Number(c.get('s_' + wizyta) || 0);
+  if (ile >= 80) return odpowiedz({ ok: false });
+  c.put('s_' + wizyta, String(ile + 1), 21600);
+
+  kartaSciezki().appendRow([
+    new Date(), wizyta, krok, d.szczegol, Number(d.sekunda) || 0, d.zrodlo, d.kampania, d.urzadzenie, d.przegladarka,
+  ].map(function (v) { return bezpieczne(typeof v === 'string' ? v.slice(0, 150) : v); }));
+  return odpowiedz({ ok: true });
+}
+
+function kartaSciezki() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(KARTA_SCIEZKI);
+  if (!sh) {
+    sh = ss.insertSheet(KARTA_SCIEZKI);
+    sh.appendRow(KOLUMNY_SCIEZKI);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, KOLUMNY_SCIEZKI.length).setFontWeight('bold');
+    podsumowanieSciezki();
+  }
+  return sh;
+}
+
+// Karta z lejkiem: ile różnych wizyt doszło do każdego kroku – razem i tylko z reklamy na Facebooku.
+function podsumowanieSciezki() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(KARTA_PODSUMOWANIA);
+  if (sh) return sh;
+  sh = ss.insertSheet(KARTA_PODSUMOWANIA);
+  const z = "'" + KARTA_SCIEZKI + "'!";
+  const wiersze = [['Krok', 'Wizyty – wszystkie', '% wejść', 'Wizyty – reklama Facebook', '% wejść z reklamy']];
+  KROKI.forEach(function (k, i) {
+    const r = i + 2;
+    wiersze.push([
+      k,
+      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B, ' + z + 'C2:C=A' + r + ')), 0)',
+      '=IF($B$2=0, "", B' + r + '/$B$2)',
+      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B, ' + z + 'C2:C=A' + r + ', ' + z + 'F2:F="facebook / paid_social")), 0)',
+      '=IF($D$2=0, "", D' + r + '/$D$2)',
+    ]);
+  });
+  sh.getRange(1, 1, wiersze.length, 5).setValues(wiersze);
+  sh.getRange(1, 1, 1, 5).setFontWeight('bold');
+  sh.getRange(2, 3, KROKI.length, 1).setNumberFormat('0%');
+  sh.getRange(2, 5, KROKI.length, 1).setNumberFormat('0%');
+  sh.getRange(KROKI.length + 3, 1).setValue('Zamówienia zapisane w arkuszu: karta „Zamówienia”. Szczegóły każdej wizyty (pola, błędy, czas wyjścia): karta „Ścieżka bonu”, filtr po kolumnie Wizyta.');
+  sh.setColumnWidth(1, 260);
+  return sh;
+}
+
+// Test z edytora: wybierz „testSciezka” i kliknij Uruchom. Doda kartę „Ścieżka bonu”, podsumowanie i jeden wiersz testowy.
+function testSciezka() {
+  const wynik = doPost({ postData: { contents: JSON.stringify({
+    typ: 'sciezka', wizyta: 'test0001', krok: 'wejście', szczegol: 'test z edytora', sekunda: 0,
+    zrodlo: 'test', kampania: '', urzadzenie: 'komputer', przegladarka: 'zwykła',
+  }) } });
+  console.log(wynik.getContent());
 }
 
 // Test z edytora: wybierz „testZamowienie” i kliknij Uruchom. Doda wiersz i wyśle oba maile na adres warsztatu.
