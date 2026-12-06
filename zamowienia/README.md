@@ -40,7 +40,7 @@ Strona bonu (`src/js/sciezka.js`) wysyła do tego samego skryptu anonimowe kroki
 - Bez cookies i bez zapisu w przeglądarce, więc działa bez zgody na statystyki i widzi 100% wizyt (GA4 widzi tylko tych, którzy klikną „Zgadzam się”). Opis w polityce cookies.
 - „Wyjście” zapisuje się, gdy strona znika z ekranu (zamknięcie, przejście dalej albo przełączenie aplikacji) – liczy się pierwsze takie zdarzenie.
 - Kroki z podglądu (`podglad.mjs`) się nie zapisują. Twoje własne wejścia się zapisują – testy rób z dopiskiem `?utm_source=test` w adresie.
-- Test z edytora: funkcja **testSciezka** (dodaje karty i wiersz „test0001” – usuń go).
+- Z edytora: **testSciezka** (dodaje karty i wiersz testowy), **usunTestySciezki** (usuwa wiersze ze źródłem „test…”), **odtworzPodsumowanieSciezki** (zakłada kartę podsumowania od nowa). Formuły podsumowania dopasowują separator do ustawień regionalnych arkusza (polskie: średnik).
 
 ## Na co dzień
 

@@ -248,21 +248,24 @@ function kartaSciezki() {
 }
 
 // Karta z lejkiem: ile różnych wizyt doszło do każdego kroku – razem i tylko z reklamy na Facebooku.
+// Separator argumentów zależy od ustawień regionalnych arkusza (polski: średnik), dlatego dobieramy go tutaj.
 function podsumowanieSciezki() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(KARTA_PODSUMOWANIA);
   if (sh) return sh;
   sh = ss.insertSheet(KARTA_PODSUMOWANIA);
+  const kropka = ['en', 'ja', 'zh', 'ko', 'th', 'he', 'hi'].indexOf(String(ss.getSpreadsheetLocale()).slice(0, 2)) > -1;
+  const s = kropka ? ', ' : '; ';
   const z = "'" + KARTA_SCIEZKI + "'!";
   const wiersze = [['Krok', 'Wizyty – wszystkie', '% wejść', 'Wizyty – reklama Facebook', '% wejść z reklamy']];
   KROKI.forEach(function (k, i) {
     const r = i + 2;
     wiersze.push([
       k,
-      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B, ' + z + 'C2:C=A' + r + ')), 0)',
-      '=IF($B$2=0, "", B' + r + '/$B$2)',
-      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B, ' + z + 'C2:C=A' + r + ', ' + z + 'F2:F="facebook / paid_social")), 0)',
-      '=IF($D$2=0, "", D' + r + '/$D$2)',
+      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B' + s + z + 'C2:C=A' + r + '))' + s + '0)',
+      '=IF($B$2=0' + s + '""' + s + 'B' + r + '/$B$2)',
+      '=IFERROR(COUNTUNIQUE(FILTER(' + z + 'B2:B' + s + z + 'C2:C=A' + r + s + z + 'F2:F="facebook / paid_social"))' + s + '0)',
+      '=IF($D$2=0' + s + '""' + s + 'D' + r + '/$D$2)',
     ]);
   });
   sh.getRange(1, 1, wiersze.length, 5).setValues(wiersze);
@@ -271,7 +274,26 @@ function podsumowanieSciezki() {
   sh.getRange(2, 5, KROKI.length, 1).setNumberFormat('0%');
   sh.getRange(KROKI.length + 3, 1).setValue('Zamówienia zapisane w arkuszu: karta „Zamówienia”. Szczegóły każdej wizyty (pola, błędy, czas wyjścia): karta „Ścieżka bonu”, filtr po kolumnie Wizyta.');
   sh.setColumnWidth(1, 260);
+  sh.setColumnWidths(2, 4, 170);
   return sh;
+}
+
+// Z edytora: odtwarza kartę podsumowania (np. po zmianie listy kroków).
+function odtworzPodsumowanieSciezki() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stara = ss.getSheetByName(KARTA_PODSUMOWANIA);
+  if (stara) ss.deleteSheet(stara);
+  podsumowanieSciezki();
+}
+
+// Z edytora: usuwa z karty „Ścieżka bonu” wiersze testowe (źródło zaczyna się od „test”).
+function usunTestySciezki() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(KARTA_SCIEZKI);
+  if (!sh || sh.getLastRow() < 2) return;
+  const zrodla = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getValues();
+  for (let i = zrodla.length - 1; i >= 0; i--) {
+    if (/^test/i.test(String(zrodla[i][0]))) sh.deleteRow(i + 2);
+  }
 }
 
 // Test z edytora: wybierz „testSciezka” i kliknij Uruchom. Doda kartę „Ścieżka bonu”, podsumowanie i jeden wiersz testowy.
