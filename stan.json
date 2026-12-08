@@ -20,13 +20,7 @@
     "16": "rozciagniety-lancuch-zniszczyl-kasete-i-korbe",
     "30": "luz-na-tylnej-piascie-pekla-os"
   },
-  "doWyslania": [
-    {
-      "tekst": "Nie udało mi się odebrać wiadomości z grupy (szczegóły w logu workflow „Janek” na GitHubie).\nTomek: sprawdź to w ciągu doby, bo Telegram trzyma dla mnie wiadomości tylko 24 godziny.",
-      "slug": null,
-      "odpowiedzNa": null
-    }
-  ],
+  "doWyslania": [],
   "bledy": {
     "telegram": "2026-12-08T04:59:30.113Z"
   }
