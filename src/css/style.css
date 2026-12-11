@@ -322,6 +322,17 @@ strong { font-weight: 700; }
 .bon-kup::after { content: " ›"; }
 .bon-karta:hover .bon-kup, .bon-karta:focus-visible .bon-kup { background: #000; }
 .bon-karta:focus-visible { outline: 3px solid var(--limonka); outline-offset: 2px; }
+/* Bony na Allegro – mała alternatywa obok zakupu na stronie */
+.logo-allegro { height: 1em; width: auto; flex: none; vertical-align: -.12em; }
+.bon-allegro { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; margin: .7rem 0 0; font-size: .92rem; }
+.bon-allegro .logo-allegro { height: 1.05rem; background: #fff; padding: .18rem .35rem; border-radius: 4px; box-sizing: content-box; }
+.bon-allegro-linki { display: inline-flex; gap: .35rem; }
+.bon-allegro-linki a { padding: .15rem .5rem; border: 1.5px solid currentColor; border-radius: var(--r); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.bon-allegro-linki a:hover, .bon-allegro-linki a:focus-visible { background: #FF5A00; border-color: #FF5A00; color: #fff; }
+.metka-przyciski { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.btn--allegro { background: #fff; color: var(--grafit); border-color: #e3d9c6; min-height: 2.5rem; padding: .4rem .75rem; font-size: .85rem; font-weight: 600; gap: .35rem; border-width: 1.5px; }
+.btn--allegro .logo-allegro { height: .95rem; width: auto; }
+.btn--allegro:hover, .btn--allegro:focus-visible { border-color: #FF5A00; }
 .bon-kontakt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0 0; font-size: .92rem; color: var(--stal); }
 .bon-kontakt span { margin-right: .15rem; }
 .cta-pas .bon-kontakt { color: #c4bfb6; }

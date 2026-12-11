@@ -18,6 +18,12 @@ export const firma = {
   facebook: "https://facebook.com/RowerowyWarsztat",
   instagram: "https://instagram.com/rowerowy_warsztat_opole",
   allegro: "https://allegro.pl/uzytkownik/Warsztat_K",
+  // Oferty bonów na Allegro (te same bony 300/500/800 zł – dla klientów, którzy wolą kupić na Allegro)
+  allegroBony: {
+    300: "https://allegro.pl/oferta/bon-kwotowy-na-naprawe-roweru-usluga-czesci-i-transport-roweru-19213182374",
+    500: "https://allegro.pl/oferta/bon-kwotowy-na-naprawe-roweru-usluga-czesci-i-transport-roweru-19213464566",
+    800: "https://allegro.pl/oferta/bon-kwotowy-na-naprawe-roweru-usluga-czesci-i-transport-roweru-19213787570",
+  },
   mapa: "https://www.google.com/maps/search/?api=1&query=Warsztat+Komprachcice+Ko%C5%9Bcielna+2+46-070+Komprachcice",
   ocenaGoogle: { srednia: "4,8", liczba: 25 },
   godziny: [

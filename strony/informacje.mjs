@@ -141,6 +141,8 @@ export function wszystkie() {
   const kontaktDrugorzedny = (miejsce, tekst) => `<p class="bon-kontakt"><span>${tekst}</span>
     <a class="btn btn--maly btn--tel" href="${firma.whatsapp}" data-kontakt="whatsapp" data-miejsce="${miejsce}">${ikony.wa}WhatsApp</a>
     <a class="btn btn--maly btn--tel" href="tel:${firma.telefonLink}" data-kontakt="telefon" data-miejsce="${miejsce}">${ikony.tel}Zadzwoń</a></p>`;
+  const allegroLink = (kwota, miejsce, klasa, tresc, etykieta) => `<a class="${klasa}" href="${firma.allegroBony[kwota]}" target="_blank" rel="noopener" data-kontakt="allegro" data-miejsce="${miejsce}-${kwota}"${etykieta ? ` aria-label="${etykieta}"` : ""}>${tresc}</a>`;
+  const allegroPasek = (miejsce) => `<p class="bon-allegro"><span>Albo kup na</span>${ikony.allegro}<span class="bon-allegro-linki">${bony.map((b) => allegroLink(b.kwota, miejsce, "", `${b.kwota} zł`, `Bon ${b.kwota} zł na Allegro`)).join("")}</span></p>`;
   const okruszkiBon = [["/bon-podarunkowy-rower/", "Bon podarunkowy"]];
   s.push({
     sciezka: "/bon-podarunkowy-rower/", tytulKrotki: "Bon podarunkowy",
@@ -163,6 +165,7 @@ export function wszystkie() {
     <ul class="bon-wybor" data-ukryj-pasek>
 ${bony.map((b) => `      <li><a class="bon-karta" href="/bon-podarunkowy-rower/?bon=${b.kwota}#zamowienie" data-kup-bon="${b.kwota}"><span class="bon-kwota">${b.kwota} zł</span><span class="bon-opis">${b.krotko}</span><span class="bon-kup">Kup bon</span></a></li>`).join("\n")}
     </ul>
+    ${allegroPasek("allegro-gora")}
     ${kontaktDrugorzedny("bon-gora", "Pytania?")}
   </div>
 </div></section>
@@ -174,7 +177,7 @@ ${bony.map((b) => `      <li><a class="bon-karta" href="/bon-podarunkowy-rower/?
 <section class="sekcja"><div class="wrap">
   <h2>Na co wystarczy bon</h2>
   <ul class="metki">
-${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo}</p><p class="cena">${b.kwota} zł</p><p><a class="btn btn--ciemny" href="/bon-podarunkowy-rower/?bon=${b.kwota}#zamowienie" data-kup-bon="${b.kwota}">Kup bon ${b.kwota} zł</a></p></li>`).join("\n")}
+${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo}</p><p class="cena">${b.kwota} zł</p><p class="metka-przyciski"><a class="btn btn--ciemny" href="/bon-podarunkowy-rower/?bon=${b.kwota}#zamowienie" data-kup-bon="${b.kwota}">Kup bon ${b.kwota} zł</a>${allegroLink(b.kwota, "allegro-metka", "btn btn--allegro", `<span>lub na</span>${ikony.allegro}`, `Kup bon ${b.kwota} zł na Allegro`)}</p></li>`).join("\n")}
   </ul>
 </div></section>
 <section class="sekcja sekcja--jasna"><div class="wrap dwie">
@@ -194,7 +197,7 @@ ${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo
       <li>Kliknij „Przejdź do płatności” i zapłać w ING Pay: BLIK, przelew, karta, Google Pay, Apple Pay albo płatność odroczona. Podaj ten sam e-mail co w formularzu.</li>
       <li>Dostajesz mailem potwierdzenie zamówienia. ${firma.terminWysylki} ${firma.terminPozniej} PDF przychodzi mailem; bony 500 i 800 zł możemy też wysłać gratis listem poleconym priorytetowym albo do paczkomatu; każdy bon odbierzesz też w warsztacie. Dostawa zawsze 0 zł.</li>
     </ol>
-    <p class="drobny">Wolisz bez formularza? Bon kupisz też w warsztacie albo przez WhatsApp: ${firma.telefon}.</p>
+    <p class="drobny">Wolisz bez formularza? Bon kupisz też w warsztacie, przez WhatsApp: ${firma.telefon}, albo na Allegro: ${bony.map((b) => allegroLink(b.kwota, "allegro-jak-kupic", "", `${b.kwota} zł`)).join(", ")}.</p>
     ${metodyIngPay()}
     <h2 style="margin-top:2.5rem">Jak wykorzystać</h2>
     <p>Umów naprawę i przywieź rower razem z bonem albo podaj jego numer. Wartość bonu odliczamy od naprawy roweru razem z częściami – w maksymalnie dwóch wizytach.</p>
