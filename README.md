@@ -19,6 +19,7 @@ Brief i wszystkie ustalenia: Notion → Warsztat Partner → Notatki i analizy �
 | `src/js/promocje.js` | promocje sezonowe – wpisz daty raz, strona sama pokaże właściwą |
 | `src/js/main.js` | menu na telefonie, mapa po kliknięciu, liczenie kliknięć WhatsApp/telefon/e-mail |
 | `src/img/` | zdjęcia w formacie WebP (640 i 1280 px) |
+| `src/video/` | film „najazd z kosmosu” (720 i 1080 px, bez dźwięku) – na stronie głównej (Dojazd i godziny) i w Kontakcie; wstawia go `filmDojazd()` z `lib/layout.mjs`, odtwarzanie w `src/js/main.js` |
 | `build.mjs` | skleja wszystko w gotowe pliki w `dist/` + mapa witryny, robots.txt, llms.txt |
 
 ## Jak zbudować

@@ -306,3 +306,37 @@ var UTM_POLA = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "fbcl
     });
   }
 })();
+
+(function () {
+  // Film „najazd z kosmosu” (Dojazd i godziny, Kontakt): pobiera się, gdy zbliża się do ekranu,
+  // startuje, gdy widać go w połowie, pauzuje po zjechaniu, kończy na wizytówce z adresem.
+  // Po obejrzeniu do końca i powrocie na ekran odtwarza się od nowa.
+  // Osoby z włączonym „ograniczeniem ruchu” w systemie dostają zwykłe przyciski odtwarzania.
+  var filmy = document.querySelectorAll("video[data-film]");
+  if (filmy.length) {
+    var bezRuchu = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var wczytaj = function (v) {
+      if (v.getAttribute("src")) return;
+      var duzy = v.clientWidth >= 480 && (window.devicePixelRatio || 1) > 1;
+      v.src = v.getAttribute(duzy ? "data-src-duzy" : "data-src");
+      v.preload = "auto";
+    };
+    var graj = function (v) {
+      wczytaj(v);
+      if (v.ended) v.currentTime = 0;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { v.controls = true; });
+    };
+    if (bezRuchu || !("IntersectionObserver" in window)) {
+      filmy.forEach(function (v) { v.controls = true; v.preload = "none"; v.src = v.getAttribute("data-src"); });
+    } else {
+      var blisko = new IntersectionObserver(function (w) {
+        w.forEach(function (x) { if (x.isIntersecting) { wczytaj(x.target); blisko.unobserve(x.target); } });
+      }, { rootMargin: "400px 0px" });
+      var widac = new IntersectionObserver(function (w) {
+        w.forEach(function (x) { if (x.isIntersecting) graj(x.target); else x.target.pause(); });
+      }, { threshold: 0.5 });
+      filmy.forEach(function (v) { blisko.observe(v); widac.observe(v); });
+    }
+  }
+})();

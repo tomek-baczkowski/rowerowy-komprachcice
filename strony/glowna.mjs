@@ -1,5 +1,5 @@
 import { firma } from "../dane/firma.mjs";
-import { strona, przyciski, btnWa, btnTel, foto } from "../lib/layout.mjs";
+import { strona, przyciski, btnWa, btnTel, foto, filmDojazd } from "../lib/layout.mjs";
 import { opinieHtml } from "../dane/opinie.mjs";
 
 const metki = [
@@ -105,6 +105,7 @@ export default function glowna() {
       <div class="przyciski">${btnWa("dojazd")}<a class="btn btn--tel" href="${firma.mapa}">Pokaż na mapie</a></div>
     </div>
     <div>
+      ${filmDojazd()}
       <h3>Nie masz jak przywieźć roweru?</h3>
       <p>Jeździmy trasami między Skorogoszczą, Opolem i Komprachcicami. Przy naprawie powyżej 200 zł odbiór i dowóz są w cenie, przy tańszej dopłacasz 25 zł.</p>
       <p><a href="/transport-rowerow/">Jak działa transport</a></p>

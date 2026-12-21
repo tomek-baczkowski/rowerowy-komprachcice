@@ -1,5 +1,5 @@
 import { firma } from "../dane/firma.mjs";
-import { strona, naglowekStrony, ctaPas, faqHtml, faqSchema, foto, przyciski, btnWa, uslugaSchema, ikony, metodyIngPay } from "../lib/layout.mjs";
+import { strona, naglowekStrony, ctaPas, faqHtml, faqSchema, foto, przyciski, btnWa, uslugaSchema, ikony, metodyIngPay, filmDojazd } from "../lib/layout.mjs";
 
 function prosta({ sciezka, nazwa, h1, wstep, tytul, opis, tresc, schema = [], fotoOg, bezPrzyciskow = false }) {
   const okruszki = [[sciezka, nazwa]];
@@ -242,6 +242,7 @@ ${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo
   <div>
     <h2>Dojazd i parking</h2>
     <p>Obok warsztatu jest duży darmowy parking. Na miejscu działa też punkt kurierski i sklep z częściami.</p>
+    ${filmDojazd()}
     <div class="mapa" data-mapa="https://maps.google.com/maps?q=Ko%C5%9Bcielna%202%2C%2046-070%20Komprachcice&z=15&output=embed">
       <button class="btn btn--ciemny" type="button">Pokaż mapę</button>
       <p class="drobny">Mapa Google wczyta się dopiero po kliknięciu. <a href="${firma.mapa}">Otwórz w Mapach Google</a></p>
