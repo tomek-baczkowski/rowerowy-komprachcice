@@ -295,6 +295,10 @@ ${naglowekStrony({ okruszki: [["/uslugi/", "Usługi"]], h1: "Usługi serwisu row
     ${listaUslug.map(([u, n, c]) => `<li class="metka"><h3><a href="${u}">${n}</a></h3><p class="cena">${c}</p></li>`).join("\n    ")}
   </ul>
   <p style="margin-top:2rem">Szukasz konkretnej naprawy? Zobacz <a href="/cennik/"><strong>pełny cennik</strong></a>.</p>
+  <figure class="foto-szerokie">
+    ${foto("warsztat-stanowisko", "Wnętrze Warsztatu Komprachcice: stojak serwisowy, stół warsztatowy, tablica z narzędziami i elektronarzędzia", { sizes: "(min-width: 60rem) 56rem, 100vw" })}
+    <figcaption class="foto-podpis">Tu naprawiamy rowery – nasz warsztat przy ul. Kościelnej 2 w Komprachcicach.</figcaption>
+  </figure>
 </div></section>
 ${ctaPas("uslugi")}`,
     }),

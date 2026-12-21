@@ -171,6 +171,7 @@ strong { font-weight: 700; }
 .foto { border-radius: var(--r); width: 100%; }
 .film-dojazd { margin: 0 0 2rem; }
 .film { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r); background: #1d1d1b; }
+.foto-szerokie { margin: 3rem 0 0; max-width: 56rem; }
 .foto-podpis { font-size: .9rem; color: var(--stal); margin-top: .5rem; }
 
 /* ---------- Ocena Google ---------- */
