@@ -11,7 +11,8 @@ export const poradniki = [
     slug: "przerzutka-przeskakuje",
     h1: "Przerzutka przeskakuje albo biegi nie wchodzą",
     krotko: "Przerzutka przeskakuje albo biegi nie wchodzą",
-    opis: "Dlaczego przerzutka przeskakuje i biegi nie wchodzą: linka, hak, zużyty napęd. Regulacja przerzutki 29 zł w Komprachcicach, 10 minut od Opola.",
+    tytul: "Przerzutka przeskakuje? Przyczyny i regulacja przerzutki 29 zł",
+    opis: "Dlaczego przerzutka przeskakuje i biegi nie wchodzą: linka, hak, zużyty napęd. Co sprawdzisz sam i ile kosztuje regulacja przerzutki – 29 zł, Komprachcice.",
     odpowiedz: "Najczęściej winna jest rozciągnięta albo brudna linka, krzywy hak przerzutki lub zużyty napęd. Regulacja przerzutki trwa kilkanaście minut i kosztuje u nas 29 zł; z wymianą linki 39 zł.",
     przyczyny: [
       "linka się rozciągnęła – zwłaszcza w nowym rowerze po pierwszych tygodniach jazdy,",
@@ -27,8 +28,13 @@ export const poradniki = [
     ],
     kiedy: "Gdy regulacja pokrętłem nie pomaga, przerzutka uderza w szprychy albo hak jest krzywy. Nie jeźdź wtedy na największej zębatce z tyłu – przerzutka może wkręcić się w koło.",
     ceny: [["Regulacja przerzutki przód lub tył", "29 zł"], ["Regulacja z wymianą linki", "39 zł"], ["Regulacja z wymianą manetki", "49 zł"], ["Wymiana przerzutki z regulacją", "69 zł"]],
-    faq: [["Czy regulacja jest na poczekaniu?", "Często tak. Napisz na WhatsApp, umówimy godzinę."], ["Nowy rower, a biegi już przeskakują?", "To normalne – linki się docierają i trochę wyciągają. Zwykle wystarczy regulacja."]],
-    usluga: ["/naprawa-napedu/", "Naprawa napędu i przerzutek"],
+    faq: [
+      ["Ile kosztuje regulacja przerzutki?", "29 zł za przerzutkę przednią albo tylną. Z wymianą linki 39 zł, z wymianą manetki 49 zł, wymiana całej przerzutki z regulacją 69 zł – do tego cena części."],
+      ["Czy regulacja jest na poczekaniu?", "Często tak. Napisz na WhatsApp, umówimy godzinę."],
+      ["Nowy rower, a biegi już przeskakują?", "To normalne – linki się docierają i trochę wyciągają. Zwykle wystarczy regulacja."],
+      ["Regulacja nie pomogła – co dalej?", "Wtedy zwykle winny jest zużyty łańcuch lub kaseta albo krzywy hak przerzutki. Sprawdzimy łańcuch miarką na miejscu i powiemy, co trzeba wymienić. Zobacz też <a href=\"/poradniki/kiedy-wymienic-lancuch/\">kiedy wymienić łańcuch</a>."],
+    ],
+    usluga: ["/naprawa-napedu/", "Regulacja przerzutek i naprawa napędu"],
   },
   {
     slug: "hamulce-piszcza",
@@ -244,7 +250,7 @@ ${naglowekStrony({ okruszki, h1: p.h1, wstep: p.odpowiedz, miejsce: sciezka })}
     <h2 style="margin-top:0">Ile to kosztuje u nas</h2>
     <table class="tabela"><tbody>${p.ceny.map(([n, c]) => `<tr><td>${n}</td><td><strong>${c}</strong></td></tr>`).join("")}</tbody></table>
     <p class="drobny">Ceny brutto za robociznę. Części liczymy osobno – zanim cokolwiek wymienimy, dzwonimy z ceną.</p>
-    <p><a href="${p.usluga[0]}"><strong>${p.usluga[1]}</strong></a></p>
+    <p><a href="${p.usluga[0]}"><strong>${p.usluga[1]}</strong></a> · <a href="/cennik/">pełny cennik serwisu</a></p>
   </div>
 </div></section>
 ${p.faq.length ? `<section class="sekcja sekcja--jasna"><div class="wrap"><h2>Pytania</h2>${faqHtml(p.faq)}</div></section>` : ""}
@@ -255,7 +261,7 @@ ${ctaPas(sciezka, "Nie chcesz kombinować sam?", `Przywieź rower do Komprachcic
     mainEntityOfPage: `${firma.domena}${sciezka}`,
   }];
   if (p.faq.length) schema.push(faqSchema(p.faq));
-  return { sciezka, tytulKrotki: p.h1, html: strona({ sciezka, tytul: `${p.h1} | Warsztat Komprachcice`, opis: p.opis, tresc, schema, okruszki }) };
+  return { sciezka, tytulKrotki: p.h1, html: strona({ sciezka, tytul: p.tytul || `${p.h1} | Warsztat Komprachcice`, opis: p.opis, tresc, schema, okruszki }) };
 }
 
 export function wszystkie() {

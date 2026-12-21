@@ -86,10 +86,10 @@ export function wszystkie() {
   // ---------- Wymiana dętki ----------
   s.push(landing({
     sciezka: "/wymiana-detki/", nazwa: "Wymiana dętki i opony", cenaSchema: "40",
-    h1: "Wymiana dętki i opony", cena: "40 zł",
-    wstep: "Złapałeś gumę albo opona jest już łysa? Wymienimy dętkę lub oponę – części masz od ręki w sklepie obok warsztatu.",
-    tytul: "Wymiana dętki i opony rowerowej 40 zł – Komprachcice, Opole | Warsztat Komprachcice",
-    opis: "Wymiana dętki lub opony rowerowej za 40 zł, koło bez roweru 30 zł. Dętki i opony na miejscu. Komprachcice, 10 minut od Opola.",
+    h1: "Wymiana dętki i opony w rowerze", cena: "40 zł",
+    wstep: "Ile kosztuje wymiana dętki w rowerze? U nas 40 zł za robociznę, a 30 zł, jeśli przywieziesz samo koło. Złapałeś gumę albo opona jest już łysa – dętki i opony masz od ręki w sklepie obok warsztatu.",
+    tytul: "Ile kosztuje wymiana dętki w rowerze? 40 zł – Komprachcice, Opole",
+    opis: "Wymiana dętki lub opony w rowerze kosztuje 40 zł, samo koło bez roweru 30 zł. Dętki i opony na miejscu, często od ręki. Komprachcice, 10 minut od Opola.",
     fotoNazwa: "kolo-w-centrownicy", fotoAlt: "Mechanik zakłada koło rowerowe", fotoWH: [1280, 767],
     tresc: `
 <h2>Ile kosztuje</h2>
@@ -99,18 +99,25 @@ ${opinieHtml(["lukasz"])}
 <h2>Przywieź samo koło</h2>
 <p>Jeśli łatwo Ci wykręcić koło, przywieź je bez roweru – wymiana kosztuje wtedy 30 zł.</p>
 <h2>Ciągle łapiesz gumę?</h2>
-<p>Najczęściej winna jest zbyt niska wartość ciśnienia, zużyta opona albo coś wbitego w oponę, czego nie widać na pierwszy rzut oka. Przy wymianie sprawdzimy oponę od środka i taśmę na obręczy.</p>`,
-    faq: [FAQ.umawianie, ["Czy wymienicie dętkę od ręki?", "Często tak, jeśli nie ma kolejki. Najpewniej będzie, gdy napiszesz wcześniej na WhatsApp i umówisz godzinę."], FAQ.czesci],
+<p>Najczęściej winna jest zbyt niska wartość ciśnienia, zużyta opona albo coś wbitego w oponę, czego nie widać na pierwszy rzut oka. Przy wymianie sprawdzimy oponę od środka i taśmę na obręczy. Więcej w poradniku <a href="/poradniki/czeste-przebicia-detki/">ciągle łapię gumę – co robić</a>.</p>
+<h2>Tylne koło z osłoną łańcucha</h2>
+<p>W rowerach z pełną osłoną łańcucha tylne koło trudniej wyjąć. Wymiana dętki lub opony z tyłu kosztuje wtedy 60–100 zł – dokładną cenę podamy po obejrzeniu roweru. Pozostałe ceny kół i opon są w <a href="/cennik/#kola-i-opony">cenniku serwisu</a>.</p>`,
+    faq: [
+      ["Ile kosztuje wymiana dętki w rowerze?", "40 zł za robociznę, przód albo tył. Jeśli przywieziesz samo koło, 30 zł. Do tego cena dętki lub opony, którą podamy przed montażem."],
+      ["Czy wymienicie dętkę od ręki?", "Często tak, jeśli nie ma kolejki. Najpewniej będzie, gdy napiszesz wcześniej na WhatsApp i umówisz godzinę."],
+      ["Ile kosztuje wymiana opony rowerowej?", "Tyle samo co dętki: 40 zł za robociznę, samo koło 30 zł. Tylne koło w rowerze z pełną osłoną łańcucha: 60–100 zł."],
+      FAQ.umawianie, FAQ.czesci,
+    ],
     powiazane: [["/poradniki/czeste-przebicia-detki/", "Ciągle łapię gumę – co robić?"], ["/centrowanie-kol/", "Centrowanie kół"], ["/cennik/#kola-i-opony", "Cennik: koła i opony"]],
   }));
 
   // ---------- Centrowanie kół ----------
   s.push(landing({
     sciezka: "/centrowanie-kol/", nazwa: "Centrowanie kół", cenaSchema: "60",
-    h1: "Centrowanie kół rowerowych", cena: "60 zł",
-    wstep: "Koło bije na boki, „ósemka” ociera o klocki albo słychać luźne szprychy? Wycentrujemy koło na centrownicy.",
-    tytul: "Centrowanie koła rowerowego 60 zł – Komprachcice, Opole | Warsztat Komprachcice",
-    opis: "Centrowanie koła rowerowego 60 zł, koło bez roweru 50 zł. Wymiana szprych, zaplatanie kół. Komprachcice, 10 minut od Opola.",
+    h1: "Centrowanie koła rowerowego", cena: "60 zł",
+    wstep: "Ile kosztuje centrowanie koła? U nas 60 zł, a 50 zł, jeśli przywieziesz samo koło. Koło bije na boki, „ósemka” ociera o klocki albo słychać luźne szprychy – wycentrujemy je na centrownicy.",
+    tytul: "Centrowanie koła rowerowego – cena 60 zł | Komprachcice, Opole",
+    opis: "Ile kosztuje centrowanie koła? 60 zł, samo koło bez roweru 50 zł. Wymiana szprych, zaplatanie i przeplatanie kół. Komprachcice, 10 minut od Opola.",
     fotoNazwa: "centrownica", fotoAlt: "Centrownica do kół w Warsztacie Komprachcice",
     tresc: `
 <h2>Ile kosztuje</h2>
@@ -122,8 +129,15 @@ ${zCennika("kola-i-opony", (p) => /entrow|plat|plec/.test(p[1]))}
   <li>szprycha pękła albo jest luźna,</li>
   <li>po uderzeniu w krawężnik lub dziurę.</li>
 </ul>
-<p>Mocno wygiętej obręczy nie da się czasem wycentrować. Wtedy powiemy wprost i wycenimy nową obręcz albo całe koło.</p>`,
-    faq: [["Czy mogę przywieźć samo koło?", "Tak. Centrowanie koła dostarczonego bez roweru kosztuje 50 zł."], FAQ.czas, FAQ.gwarancja],
+<p>Mocno wygiętej obręczy nie da się czasem wycentrować. Wtedy powiemy wprost i wycenimy nową obręcz albo całe koło.</p>
+<h2>Co sprawdzisz sam</h2>
+<p>Postaw rower do góry kołami albo unieś koło i zakręć nim powoli, patrząc na odstęp między obręczą a klockiem hamulca. Jeśli odstęp wyraźnie się zmienia albo obręcz ociera, koło wymaga centrowania. Więcej w poradniku <a href="/poradniki/kolo-bije/">koło bije na boki – co robić</a>. Wszystkie ceny kół i opon są w <a href="/cennik/#kola-i-opony">cenniku serwisu</a>.</p>`,
+    faq: [
+      ["Ile kosztuje centrowanie koła?", "60 zł z rowerem, 50 zł za samo koło. Jeśli trzeba wymienić szprychy, dopłata do centrowania za wymianę szprych to 5 zł, plus cena szprych."],
+      ["Czy mogę przywieźć samo koło?", "Tak. Centrowanie koła dostarczonego bez roweru kosztuje 50 zł."],
+      ["Ile kosztuje zaplecenie nowego koła?", "Zaplatanie nowego koła 120 zł, przeplecenie koła 150 zł – za robociznę, części liczymy osobno."],
+      FAQ.czas, FAQ.gwarancja,
+    ],
     powiazane: [["/poradniki/kolo-bije/", "Koło bije na boki – co robić?"], ["/wymiana-detki/", "Wymiana dętki i opony"], ["/przeglad-roweru/", "Przegląd roweru"]],
   }));
 
@@ -305,6 +319,23 @@ ${ctaPas("uslugi")}`,
   });
 
   // ---------- Cennik ----------
+  // Najczęstsze naprawy na górze cennika (frazy „ile kosztuje…”), z linkami do stron usług.
+  const najczestsze = [
+    ["Pełny przegląd roweru", "279 zł", "/przeglad-roweru/"],
+    ["Konserwacja zimowa (listopad–grudzień)", "249 zł", "/konserwacja-zimowa/"],
+    ["Wymiana dętki lub opony", "40 zł", "/wymiana-detki/"],
+    ["Centrowanie koła", "60 zł", "/centrowanie-kol/"],
+    ["Wymiana łańcucha", "39 zł", "/naprawa-napedu/"],
+    ["Regulacja przerzutki", "29 zł", "/poradniki/przerzutka-przeskakuje/"],
+    ["Regulacja hamulca", "35 zł", "/poradniki/hamulce-piszcza/"],
+    ["Przegląd zerowy roweru elektrycznego", "150 zł", "/naprawa-roweru-elektrycznego/"],
+  ];
+  const faqCennik = [
+    ["Ile kosztuje serwis roweru?", "Pełny przegląd roweru kosztuje 279 zł, w listopadzie i grudniu konserwacja zimowa 249 zł. Pojedyncze naprawy są tańsze, np. wymiana dętki 40 zł, centrowanie koła 60 zł, regulacja przerzutki 29 zł."],
+    ["Czy części są w cenie?", "Nie. Ceny w cenniku to robocizna. Części liczymy osobno i wymieniamy je dopiero po Twojej akceptacji – wcześniej dzwonimy z ceną."],
+    ["Dlaczego przy niektórych naprawach jest przedział cen?", "Bo zakres pracy zależy od roweru, np. od rodzaju hamulców albo osłony łańcucha. Dokładną kwotę podajemy po obejrzeniu roweru, przed naprawą."],
+    FAQ.czas, FAQ.platnosc,
+  ];
   const cennikSchema = {
     "@context": "https://schema.org", "@type": "OfferCatalog", name: "Cennik napraw rowerowych – Warsztat Komprachcice",
     itemListElement: kategorie.map((k) => ({
@@ -320,12 +351,17 @@ ${ctaPas("uslugi")}`,
   s.push({
     sciezka: "/cennik/", tytulKrotki: "Cennik",
     html: strona({
-      sciezka: "/cennik/", okruszki: [["/cennik/", "Cennik"]], schema: [cennikSchema],
-      tytul: "Cennik napraw rowerowych 2026 – Komprachcice, Opole | Warsztat Komprachcice",
-      opis: "Pełny cennik serwisu rowerowego: przegląd 279 zł, wymiana dętki 40 zł, centrowanie koła 60 zł, łańcuch 39 zł, hamulce, napęd, e-rowery. Ceny brutto.",
+      sciezka: "/cennik/", okruszki: [["/cennik/", "Cennik"]], schema: [cennikSchema, faqSchema(faqCennik)],
+      tytul: "Cennik serwisu rowerowego 2026 – ile kosztuje naprawa roweru | Komprachcice",
+      opis: "Ile kosztuje serwis roweru? Przegląd 279 zł, wymiana dętki 40 zł, centrowanie koła 60 zł, łańcuch 39 zł, regulacja przerzutki 29 zł. Pełny cennik brutto.",
       tresc: `
-${naglowekStrony({ okruszki: [["/cennik/", "Cennik"]], h1: "Cennik napraw rowerowych", wstep: "Ceny brutto (z VAT) za robociznę. Części liczymy osobno – zanim cokolwiek wymienimy, dzwonimy z ceną. Przy przedziale cen ostateczną kwotę podajemy po obejrzeniu roweru.", miejsce: "cennik" })}
+${naglowekStrony({ okruszki: [["/cennik/", "Cennik"]], h1: "Cennik serwisu rowerowego", wstep: "Ile kosztuje serwis roweru? Pełny przegląd kosztuje u nas 279 zł, wymiana dętki 40 zł, centrowanie koła 60 zł. Ceny brutto (z VAT) za robociznę; części liczymy osobno – zanim cokolwiek wymienimy, dzwonimy z ceną. Przy przedziale cen ostateczną kwotę podajemy po obejrzeniu roweru.", miejsce: "cennik" })}
 <section class="sekcja"><div class="wrap">
+  <h2>Najczęstsze naprawy – ceny</h2>
+  <table class="tabela"><tbody>
+    ${najczestsze.map(([n, c, u]) => `<tr><td><a href="${u}">${n}</a></td><td><strong>${c}</strong></td></tr>`).join("")}
+  </tbody></table>
+  <h2 style="margin-top:3rem">Pełny cennik</h2>
   <ul class="cennik-nav">${kategorie.map((k) => `<li><a href="#${k.id}">${k.nazwa}</a></li>`).join("")}</ul>
   ${kategorie.map((k) => `<div class="cennik-grupa" id="${k.id}">
     <h2>${k.nazwa}</h2>
@@ -333,6 +369,7 @@ ${naglowekStrony({ okruszki: [["/cennik/", "Cennik"]], h1: "Cennik napraw rowero
   </div>`).join("\n  ")}
   <div class="ramka" style="margin-top:3rem"><p>Ceny dla firm podajemy netto – zobacz <a href="/dla-firm/">serwis dla firm</a>. Montujemy też części, które przyniesiesz – w tej samej cenie usługi.</p></div>
 </div></section>
+<section class="sekcja sekcja--jasna"><div class="wrap"><h2>Pytania o ceny</h2>${faqHtml(faqCennik)}</div></section>
 ${ctaPas("cennik")}`,
     }),
   });
