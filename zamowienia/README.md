@@ -51,7 +51,7 @@ Każda podstrona (`src/js/ruch.js`, wstawiany w `lib/layout.mjs`) wysyła do teg
 - Bez cookies i bez zapisu w przeglądarce; odsłony nie łączą się w osobę. Działa tylko na rowerowy.komprachcice.com, pomija roboty. Opis w polityce prywatności i cookies.
 - **Wymaga nowej wersji skryptu:** wklej aktualny `Kod.gs` i zrób **Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja → Wdróż** (adres `/exec` zostaje). Do tego czasu stary skrypt odrzuca te kroki (bez maili, bez zapisu).
 - Z edytora: **testRuch**, **usunTestyRuchu**, **odtworzPodsumowanieRuchu**.
-- **usunStareLiczniki** kasuje wiersze starsze niż 14 miesięcy z obu liczników (tyle obiecuje polityka prywatności). Ustaw raz wyzwalacz: Apps Script → Wyzwalacze → Dodaj → `usunStareLiczniki`, czasowy, miesięczny.
+- **usunStareLiczniki** (uruchamiana ręcznie, gdy arkusz zrobi się za duży) kasuje z obu liczników wiersze starsze niż 14 miesięcy; okres zmienisz w pierwszej linii funkcji. Dane liczników są anonimowe, więc nie ma obowiązku usuwania ich w określonym terminie.
 
 ## Na co dzień
 
