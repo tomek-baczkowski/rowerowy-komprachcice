@@ -70,6 +70,8 @@ w `/poradniki/<adres>/` i odsyła link. Pełny opis: `agent/SPECYFIKACJA.md`.
 Google Analytics 4 (identyfikator `G-4RP5JN6Y4W`, konto Google Tomka), od 24.11.2026.
 Skrypt `src/js/analityka.js` wczytuje GA4 dopiero po zgodzie odwiedzającego (okienko na dole strony, wybór zapamiętany w przeglądarce; link „Ustawienia statystyk” w stopce otwiera je ponownie). Kliknięcia e-mail, telefon i WhatsApp trafiają jako zdarzenia `kontakt_email`, `kontakt_telefon`, `kontakt_whatsapp`. Opis w polityce prywatności. Ten sam plik jest w repozytoriach kombuczka, rowerowy-komprachcice i tomekbaczkowski_pl – zmiany wprowadzać we wszystkich.
 
+Anonimowy licznik ruchu (od 21.12.2026): `src/js/ruch.js` na każdej podstronie, bez cookies i bez zgody, więc widzi wszystkie wizyty. Zapisuje wejście (podstrona, skąd), kliknięcia kontaktu (WhatsApp, telefon, e-mail, trasa) i wyjście (czas, przewinięcie) do skryptu Google z `zamowienia/` (karty „Ruch na stronie” i „Ruch – podsumowanie” w arkuszu „Zamówienia bonów”). Działa tylko na adresie rowerowy.komprachcice.com (nie w podglądzie) i pomija roboty. Strona bonu ma dodatkowo dokładny licznik ścieżki zakupu `src/js/sciezka.js`. Opis: `zamowienia/README.md`.
+
 Google Search Console: weryfikacja plikiem `src/google3c1a9864a3aa46fe.html` (nie usuwać), mapa witryny przesłana 24.11.2026.
 
 ## Płatności ING Pay i strony formalne

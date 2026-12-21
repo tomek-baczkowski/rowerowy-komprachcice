@@ -42,6 +42,17 @@ Strona bonu (`src/js/sciezka.js`) wysyła do tego samego skryptu anonimowe kroki
 - Kroki z podglądu (`podglad.mjs`) się nie zapisują. Twoje własne wejścia się zapisują – testy rób z dopiskiem `?utm_source=test` w adresie.
 - Z edytora: **testSciezka** (dodaje karty i wiersz testowy), **usunTestySciezki** (usuwa wiersze ze źródłem „test…”), **odtworzPodsumowanieSciezki** (zakłada kartę podsumowania od nowa). Formuły podsumowania dopasowują separator do ustawień regionalnych arkusza (polskie: średnik).
 
+## Licznik ruchu na całej stronie (od 21.12.2026)
+
+Każda podstrona (`src/js/ruch.js`, wstawiany w `lib/layout.mjs`) wysyła do tego samego skryptu anonimowe kroki, a skrypt zapisuje je na karcie **Ruch na stronie** (jeden wiersz = jeden krok). Karta **Ruch – podsumowanie** pokazuje obok siebie: wejścia na podstrony, skąd przychodzą, co kliknięto w kontakcie (WhatsApp, telefon, e-mail, trasa, z miejscem przycisku), z której podstrony był kontakt i wejścia dzień po dniu. Obie karty skrypt zakłada sam przy pierwszym kroku.
+
+- Kroki: **wejście** (w „Szczegółach”: z której podstrony przyszedł, jeśli z wnętrza strony), **kontakt** i **wyjście** (czas widoczności, przewinięcie w %).
+- Źródło: `facebook / paid_social` itp. z linku z UTM, `z: google.com` z wyszukiwarki, `wewnętrzne` przy przejściu między podstronami, `bezpośrednie` bez źródła.
+- Bez cookies i bez zapisu w przeglądarce; odsłony nie łączą się w osobę. Działa tylko na rowerowy.komprachcice.com, pomija roboty. Opis w polityce prywatności i cookies.
+- **Wymaga nowej wersji skryptu:** wklej aktualny `Kod.gs` i zrób **Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja → Wdróż** (adres `/exec` zostaje). Do tego czasu stary skrypt odrzuca te kroki (bez maili, bez zapisu).
+- Z edytora: **testRuch**, **usunTestyRuchu**, **odtworzPodsumowanieRuchu**.
+- **usunStareLiczniki** kasuje wiersze starsze niż 14 miesięcy z obu liczników (tyle obiecuje polityka prywatności). Ustaw raz wyzwalacz: Apps Script → Wyzwalacze → Dodaj → `usunStareLiczniki`, czasowy, miesięczny.
+
 ## Na co dzień
 
 - Nowe zamówienie = mail „Nowe zamówienie BON-…”. Status w arkuszu: **czeka na płatność → opłacone → wysłane / wydane** (albo **anulowane**).
