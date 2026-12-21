@@ -404,8 +404,8 @@ function usunTestyRuchu() {
   }
 }
 
-// Usuwa z kart „Ruch na stronie” i „Ścieżka bonu” wiersze starsze niż 14 miesięcy (tyle obiecuje polityka prywatności).
-// Uruchamiaj raz w miesiącu: w edytorze Apps Script → Wyzwalacze → Dodaj wyzwalacz → usunStareLiczniki → czasowy → miesięczny.
+// Z edytora, gdy arkusz zrobi się za duży: usuwa z kart „Ruch na stronie” i „Ścieżka bonu” wiersze starsze niż 14 miesięcy.
+// Dane są anonimowe, więc nie ma obowiązku usuwania w terminie; okres zmienisz w linii z setMonth.
 function usunStareLiczniki() {
   const granica = new Date();
   granica.setMonth(granica.getMonth() - 14);
