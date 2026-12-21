@@ -89,7 +89,7 @@ export default function glowna() {
       <p><a href="/o-nas/">Więcej o nas</a></p>
     </div>
     <div>
-      ${foto("warsztat-wnetrze", "Wnętrze Warsztatu Komprachcice ze stojakiem serwisowym i ścianą narzędzi", { w: 1280, h: 960 })}
+      ${foto("tomek-i-szymon", "Tomek i Szymon, mechanicy Warsztatu Komprachcice, przy banerze „Serwis rowerowy – zapraszamy” przed warsztatem", { w: 1280, h: 960 })}
     </div>
   </div>
 </section>

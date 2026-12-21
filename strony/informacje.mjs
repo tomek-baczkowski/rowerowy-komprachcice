@@ -259,7 +259,7 @@ ${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo
     wstep: `${firma.motto}. Tak pracujemy: najpierw sprawdzamy, co da się naprawić, a dopiero potem mówimy o wymianie.`,
     tytul: "O nas – Tomek i Szymon, serwis rowerowy Komprachcice | Warsztat Komprachcice",
     opis: "Tomek pracuje w serwisach rowerowych od 2000 roku, Szymon serwisował rowery w Niemczech i w Polsce. Części rowerowe w tym miejscu od ok. 30 lat.",
-    fotoOg: "warsztat-wnetrze",
+    fotoOg: "tomek-i-szymon",
     tresc: `
 <section class="sekcja"><div class="wrap dwie">
   <div class="tresc">
@@ -270,9 +270,10 @@ ${bony.map((b) => `    <li class="metka"><h3>Bon ${b.kwota} zł</h3><p>${b.dlugo
     <h2>Miejsce</h2>
     <p>Części rowerowe sprzedaje się w tym miejscu od około 30 lat. Obok warsztatu masz sklep z częściami i akcesoriami, duży darmowy parking i punkt kurierski.</p>
   </div>
-  <div>${foto("warsztat-wnetrze", "Wnętrze Warsztatu Komprachcice: stojak serwisowy, ściana z narzędziami, stoły warsztatowe")}
+  <div>${foto("tomek-i-szymon", "Tomek i Szymon, mechanicy Warsztatu Komprachcice, przy banerze „Serwis rowerowy – zapraszamy” przed warsztatem")}
+    <p class="foto-podpis">Tomek i Szymon przed warsztatem.</p>
+    <div style="margin-top:2rem">${foto("warsztat-stanowisko", "Wnętrze Warsztatu Komprachcice: stojak serwisowy, stół warsztatowy, tablica z narzędziami i elektronarzędzia")}</div>
     <p class="foto-podpis">Nasz warsztat przy ul. Kościelnej 2.</p>
-    ${foto("stol-warsztatowy", "Stół warsztatowy z opisanymi szufladami na części", { w: 1280, h: 850 })}
   </div>
 </div></section>
 ${ctaPas("o-nas")}`,
